@@ -158,17 +158,21 @@ class QuickAddWordsTestCase(TestCase):
         self.assertContains(response, 'showQuickAddResults')
 
     def test_quick_add_styling(self):
-        """Test that the CSS styling for Quick Add is included"""
+        """Test that the page links the external Quick Add stylesheet"""
         self.client.login(email='testuser@example.com', password='testpass123')
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
 
-        # Check for CSS classes
-        self.assertContains(response, '.quick-add-section')
-        self.assertContains(response, '.generate-cards-btn')
-        self.assertContains(response, '.processing-indicator')
-        self.assertContains(response, '.spinner')
+        # Quick Add CSS moved out of the template into an external stylesheet;
+        # assert the stylesheet link, not inline selector text.
+        self.assertContains(response, 'css/add_flashcard.css')
+
+        # Markup classes still exist on elements (no inline CSS selector text)
+        self.assertContains(response, 'quick-add-section')
+        self.assertContains(response, 'generate-cards-btn')
+        self.assertContains(response, 'processing-indicator')
+        self.assertNotContains(response, '.quick-add-section {')
 
     def test_quick_add_clearing_functionality(self):
         """Test that the JavaScript includes card clearing functionality"""
@@ -177,9 +181,9 @@ class QuickAddWordsTestCase(TestCase):
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
 
-        # Check for clearing-related functions and text
+        # Check for clearing-related function and processing indicator
         self.assertContains(response, 'clearAllCardsExceptFirst')
-        self.assertContains(response, 'Clearing existing cards')
+        self.assertContains(response, 'showProcessingIndicator')
         self.assertContains(response, 'Replace Existing Cards?')
         self.assertContains(response, 'clear all current cards')
 
@@ -190,10 +194,11 @@ class QuickAddWordsTestCase(TestCase):
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
 
-        # Check for confirmation dialog text
+        # Check for confirmation dialog strings the current confirm code contains
+        self.assertContains(response, 'Notify.confirm')
+        self.assertContains(response, 'confirmText')
         self.assertContains(response, 'Yes, Replace All')
         self.assertContains(response, 'hasContent')
-        self.assertContains(response, 'showCancelButton: true')
 
 
 class FlashcardUpdateTestCase(TestCase):
@@ -290,8 +295,12 @@ class FlashcardUpdateTestCase(TestCase):
         response = self.client.get(reverse('api_update_flashcard'))
         self.assertEqual(response.status_code, 405)  # Method Not Allowed
 
-    def test_api_update_flashcard_with_language_prefix(self):
-        """Test that the API works with language prefix"""
+    def test_api_update_flashcard_unprefixed_route_works(self):
+        """Test that the API works on the unprefixed route
+
+        The app dropped locale-prefixed routing (USE_I18N=False), so the
+        canonical URL is the one resolved by reverse('api_update_flashcard').
+        """
         self.client.login(email='testuser@example.com', password='testpass123')
 
         update_data = {
@@ -305,9 +314,9 @@ class FlashcardUpdateTestCase(TestCase):
             ]
         }
 
-        # Test with English language prefix
+        # Unprefixed canonical route should work
         response = self.client.post(
-            '/en/api/update-flashcard/',
+            reverse('api_update_flashcard'),
             data=json.dumps(update_data),
             content_type='application/json',
             HTTP_X_CSRFTOKEN='test-token'
@@ -318,8 +327,12 @@ class FlashcardUpdateTestCase(TestCase):
         self.assertTrue(data['success'])
         self.assertEqual(data['card']['word'], 'updatedword')
 
-    def test_api_update_flashcard_without_language_prefix_fails(self):
-        """Test that the API fails without language prefix (404)"""
+    def test_api_update_flashcard_language_prefixed_route_is_gone(self):
+        """Test that the locale-prefixed route no longer exists (404)
+
+        Locale-prefixed routing was removed (USE_I18N=False), so
+        /en/api/update-flashcard/ must 404.
+        """
         self.client.login(email='testuser@example.com', password='testpass123')
 
         update_data = {
@@ -333,16 +346,15 @@ class FlashcardUpdateTestCase(TestCase):
             ]
         }
 
-        # Test without language prefix - should fail
+        # Language-prefixed route was removed - should 404
         response = self.client.post(
-            '/api/update-flashcard/',  # No language prefix
+            '/en/api/update-flashcard/',
             data=json.dumps(update_data),
             content_type='application/json',
             HTTP_X_CSRFTOKEN='test-token'
         )
 
-        # Should return 302 (redirect) or 404 because the URL doesn't exist without language prefix
-        self.assertIn(response.status_code, [302, 404])
+        self.assertEqual(response.status_code, 404)
 
 
 class VSTEPSuggestionsServiceTest(TestCase):
