@@ -1,0 +1,7 @@
+# Minimal lint gate for the refactor: real errors only.
+# Tighten (more rules) as separate refactor tiles; never in the same commit as a code change.
+target-version = "py314"
+line-length = 120
+
+[lint]
+select = ["F821", "E9"]   # undefined names + syntax errors
