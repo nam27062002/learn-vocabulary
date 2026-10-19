@@ -53,10 +53,13 @@
 ## 3. Các phase
 
 ### Phase 0 — Nền móng (~half day)
-1. Backup/branch: `refactor/main` từ `main`; (SQLite → copy file).
-2. **Cập nhật 5 stale tests** để suite chạy xanh sạch (theo hành vi hiện tại, không fake) → đây là baseline rej thai.
-3. Thêm `ruff` vào requirements-dev + cấu hình nhẹ (pycodestyle sag цик rehearsal). Không reformat救人 trên 1 commit lớn — `ruff check --fix` thiết lập CI-prep.
-4. Tạo `REFACTOR_LOG.md` — mỗi tile ghi 1 dòng.
+
+- 2026-10-19 — Python 3.14.4, ruff pinned 0.14.x, suite baseline green (88/0)
+
+- [x] Backup/branch: `refactor/main` từ `main`; (SQLite → copy file).
+- [x] **Cập nhật 5 stale tests** để suite chạy xanh sạch (theo hành vi hiện tại, không fake) → đây là baseline rej thai.
+- [x] Thêm `ruff` vào requirements-dev + cấu hình nhẹ (pycodestyle sag цик rehearsal). Không reformat救人 trên 1 commit lớn — `ruff check --fix` thiết lập CI-prep.
+- [x] Tạo `REFACTOR_LOG.md` — mỗi tile ghi 1 dòng.
 
 **Verify:** `python manage.py test` → 0 fail.
 
