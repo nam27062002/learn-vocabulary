@@ -1,40 +1,113 @@
-/* Design tokens (light & dark themes) shared across all pages */
+/* Design System Tokens — Light & Dark themes (prefers-color-scheme).
+ * Single source of truth for colors, typography, spacing, radii, elevation, and motion.
+ * Never hardcode color literals outside this file.
+ */
+
 :root {
-  --primary-color: #6a6cff;
-  --primary-color-dark: #5859d8;
+  /* Neutrals — Light */
+  --color-bg: #F8F9FA;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F1F3F5;
+  --color-border: #D5D9E0;
+  --color-border-strong: #868E96;
+  --color-text: #111827;
+  --color-text-muted: #4B5563;
 
-  /* Light Mode */
-  --background-main: #f3f4f6;
-  --background-secondary: #ffffff;
-  --background-light: #ffffff;
-  --text-main: #1f2937;
-  --text-muted: #6b7280;
-  --border-color: #e5e7eb;
+  /* Single Accent — Calm Blue (WCAG AA >= 4.75:1) */
+  --color-accent: #2563EB;
+  --color-accent-bg: #2563EB;
+  --color-accent-hover: #1D4ED8;
+  --color-accent-fg: #FFFFFF;
+  --color-accent-soft: #EFF6FF;
 
-  /* Card-specific styles */
-  --card-background: var(--background-secondary);
-  --card-border-color: var(--border-color);
-  --card-text-main: var(--text-main);
-  --card-text-muted: var(--text-muted);
-  --card-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1),
-    0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --card-shadow-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  /* Semantic Feedback (only for status/validation, never decorative) */
+  --color-success: #15803D;
+  --color-success-soft: #F0FDF4;
+  --color-danger: #B91C1C;
+  --color-danger-bg: #B91C1C;
+  --color-danger-hover: #991B1B;
+  --color-danger-fg: #FFFFFF;
+  --color-danger-soft: #FEF2F2;
+  --color-warning: #92400E;
+  --color-warning-soft: #FEFCE8;
+
+  /* Overlay backdrop & single elevation (modals, menus, toasts only) */
+  --color-backdrop: rgba(15, 23, 42, 0.45);
+  --shadow-overlay: 0 8px 24px rgba(15, 23, 42, 0.14);
+
+  /* Typography — System stack, max 6 sizes, max 2 weights */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --leading-tight: 1.2;
+  --leading-body: 1.5;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.25rem;    /* 20px */
+  --text-xl: 1.75rem;    /* 28px */
+  --text-display: clamp(1.75rem, 6vw, 2.5rem); /* up to 40px: study word only */
+
+  /* Spacing — 4px base scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Radii — 2 values only (+ 50% circle avatars) */
+  --radius-sm: 6px;
+  --radius-lg: 10px;
+  --radius-circle: 50%;
+
+  /* Motion — <= 150ms feedback only */
+  --duration-fast: 120ms;
+  --ease-standard: ease-out;
+
+  /* Z-index layers */
+  --z-nav: 100;
+  --z-dropdown: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* Layout widths */
+  --container-max: 1040px;
+  --container-narrow: 640px;
+  --container-auth: 400px;
+  --nav-height: 56px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Dark Mode Global */
-    --background-main: #111827;
-    --background-secondary: #1f2937;
-    --text-main: #f9fafb;
-    --text-muted: #9ca3af;
-    --border-color: #374151;
+    --color-bg: #0F1115;
+    --color-surface: #171A21;
+    --color-surface-subtle: #1F242E;
+    --color-border: #2E3440;
+    --color-border-strong: #6B7280;
+    --color-text: #F3F4F6;
+    --color-text-muted: #9CA3AF;
 
-    /* Card-specific styles for Dark Mode */
-    --card-background: #1f2937;
-    --card-border-color: #374151;
-    --card-text-main: #f9fafb;
-    --card-text-muted: #9ca3af;
+    --color-accent: #60A5FA;
+    --color-accent-bg: #2563EB;
+    --color-accent-hover: #1D4ED8;
+    --color-accent-fg: #FFFFFF;
+    --color-accent-soft: #172554;
+
+    --color-success: #4ADE80;
+    --color-success-soft: #052E16;
+    --color-danger: #F87171;
+    --color-danger-bg: #B91C1C;
+    --color-danger-hover: #991B1B;
+    --color-danger-fg: #FFFFFF;
+    --color-danger-soft: #450A0A;
+    --color-warning: #FBBF24;
+    --color-warning-soft: #422006;
+
+    --color-backdrop: rgba(0, 0, 0, 0.65);
+    --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 }

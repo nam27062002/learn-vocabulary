@@ -1,405 +1,287 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ video.title }} — Dictation{% endblock %}
+{% block title %}{{ video.title }} - Dictation{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" type="text/css" href="{% static 'css/dictation.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/dictation.css' %}" />
 {% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto px-4 py-5">
-
-  <!-- Header row -->
-  <div class="flex items-center gap-3 mb-5">
-    <a href="{% url 'dictation_list' %}" class="text-gray-400 hover:text-indigo-500 transition-colors" title="Back to list">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-    </a>
-    <div class="min-w-0 flex-1">
-      <h1 class="text-lg font-bold text-gray-900 dark:text-white truncate">{{ video.title }}</h1>
-      {% if video.channel_name %}<p class="text-xs text-gray-400">{{ video.channel_name }}</p>{% endif %}
+<div class="stack">
+  <div class="page-header">
+    <div class="page-header__heading">
+      <a href="{% url 'dictation_list' %}" class="page-header__back">
+        {% include "partials/_icon.html" with name="arrow-left" size=16 %}
+        <span>All videos</span>
+      </a>
+      <h1>{{ video.title }}</h1>
+      {% if video.channel_name %}
+      <p class="page-header__subtitle">{{ video.channel_name }}</p>
+      {% endif %}
     </div>
-    <!-- Overall progress pill -->
-    <div class="hidden sm:flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-full px-4 py-1.5 text-sm shadow-sm shrink-0">
-      <span id="progressLabel" class="text-gray-500">0 / {{ video.segment_count }}</span>
-      <span class="text-gray-300">·</span>
-      <span id="avgScore" class="font-semibold text-indigo-600 dark:text-indigo-400"></span>
+    <div class="page-header__actions">
+      <span class="badge">
+        <span id="progressLabel">0 / {{ video.segment_count }}</span>
+        <span id="avgScore"></span>
+      </span>
+      <button type="button" id="btnOpenQuiz" class="btn btn--secondary">Comprehension quiz</button>
     </div>
   </div>
 
-  <!-- Thin progress bar -->
-  <div class="progress-bar-track mb-5">
-    <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+  <div class="progress">
+    <div class="progress__fill" id="progressBar" style="width: 0%"></div>
   </div>
 
-  <!-- Main 2-column layout -->
   <div class="dictation-layout">
-
-    <!-- ── LEFT: segment list ── -->
     <aside class="dictation-sidebar">
       <div class="sidebar-header">
-        <span class="text-xs font-semibold text-gray-400 uppercase tracking-widest">Segments</span>
-        <span class="text-xs text-gray-400" id="segCountLabel">{{ video.segment_count }} total</span>
+        <span>Segments</span>
+        <span id="segCountLabel">{{ video.segment_count }} total</span>
       </div>
       <div class="segment-list" id="segmentList"></div>
     </aside>
 
-    <!-- ── RIGHT: practice panel ── -->
-    <main class="dictation-panel">
-
-      <!-- ── Quiz button ── -->
-      <div class="flex justify-end mb-3">
-        <button id="btnOpenQuiz" class="btn-quiz-open" title="Comprehension Quiz">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-          </svg>
-          Comprehension Quiz
-        </button>
-      </div>
-
-      <!-- ── Player section ── -->
-      <div class="player-section" id="playerSection">
-
-        <!-- Toggle + speed bar -->
+    <section class="dictation-panel">
+      <div id="playerSection" class="stack">
         <div class="player-toolbar">
-          <!-- Video toggle -->
-          <button id="btnToggleVideo" class="toggle-video-btn" title="Show/hide video">
-            <svg id="iconVideo" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/>
-            </svg>
+          <button type="button" id="btnToggleVideo" class="btn btn--secondary btn--sm">
+            {% include "partials/_icon.html" with name="video" size=16 %}
             <span id="lblToggleVideo">Show video</span>
           </button>
 
-          <div class="flex-1"></div>
-
-          <!-- Speed control -->
           <div class="speed-control">
-            <span class="speed-label">Speed</span>
-            <!-- Quick presets -->
+            <span>Speed</span>
             <div class="speed-presets">
-              <button class="speed-preset" data-speed="0.5">0.5×</button>
-              <button class="speed-preset" data-speed="0.75">0.75×</button>
-              <button class="speed-preset active" data-speed="1">1×</button>
-              <button class="speed-preset" data-speed="1.25">1.25×</button>
+              <button type="button" class="speed-preset" data-speed="0.5">0.5×</button>
+              <button type="button" class="speed-preset" data-speed="0.75">0.75×</button>
+              <button type="button" class="speed-preset active" data-speed="1">1×</button>
+              <button type="button" class="speed-preset" data-speed="1.25">1.25×</button>
             </div>
-            <!-- Slider -->
-            <input type="range" id="speedSlider" class="speed-slider"
-              min="0.25" max="1.5" step="0.05" value="1" />
-            <span id="speedDisplay" class="speed-value">1×</span>
+            <input type="range" id="speedSlider" min="0.25" max="1.5" step="0.05" value="1" aria-label="Playback speed" />
+            <span id="speedDisplay" class="text-mono">1×</span>
           </div>
         </div>
 
-        <!-- YouTube player (hidden by default) -->
         <div id="playerWrap" class="player-wrap hidden">
           <div id="ytPlayer"></div>
         </div>
 
-        <!-- Audio-only placeholder (shown when video hidden) -->
         <div id="audioPlaceholder" class="audio-placeholder">
-          <div class="audio-wave" id="audioWave">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <p id="audioStatus" class="text-sm text-gray-400 mt-2">Select a segment to begin</p>
+          <div id="audioWave" class="sr-only"></div>
+          <p id="audioStatus" class="text-sm text-muted">Select a segment to begin.</p>
         </div>
       </div>
 
-      <!-- ── Active segment info ── -->
-      <div id="segmentHeading" class="segment-heading-bar hidden">
-        <span id="segTitle" class="font-semibold text-gray-800 dark:text-white"></span>
-        <span id="segTime" class="text-xs text-gray-400 ml-2"></span>
-        <span id="segDuration" class="text-xs bg-gray-100 dark:bg-gray-700 text-gray-500 rounded px-2 py-0.5 ml-auto"></span>
+      <div id="segmentHeading" class="cluster cluster--between hidden">
+        <div class="cluster">
+          <span id="segTitle" class="text-semibold"></span>
+          <span id="segTime" class="text-xs text-muted text-mono"></span>
+        </div>
+        <span id="segDuration" class="badge"></span>
       </div>
 
-      <!-- ── Segment timeline scrubber ── -->
       <div id="timelineWrap" class="timeline-wrap hidden">
-        <span id="tlCurrent" class="timeline-time tl-current">0.0s</span>
+        <span id="tlCurrent">0.0s</span>
         <div id="timelineTrack" class="timeline-track" role="slider" aria-label="Segment timeline">
           <div class="timeline-bg"></div>
           <div id="timelineFill" class="timeline-fill"></div>
           <div id="timelineThumb" class="timeline-thumb"></div>
         </div>
-        <span id="tlTotal" class="timeline-time tl-total">0.0s</span>
+        <span id="tlTotal">0.0s</span>
       </div>
 
-      <!-- ── Play controls ── -->
-      <div class="play-controls" id="playControls" style="display:none">
-        <button class="btn-primary" id="btnPlay">
-          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          Play
-          <kbd class="kbd-hint">Ctrl+Space</kbd>
+      <div id="playControls" class="play-controls hidden">
+        <button type="button" class="btn btn--secondary" id="btnPlay">
+          {% include "partials/_icon.html" with name="play" size=16 %}
+          <span>Play</span>
+          <kbd class="kbd">Ctrl+Space</kbd>
         </button>
-        <button class="btn-secondary" id="btnPause">
-          <svg class="w-4 h-4" id="btnPauseIcon" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-          </svg>
+        <button type="button" class="btn btn--secondary" id="btnPause">
+          <span id="btnPauseIcon">{% include "partials/_icon.html" with name="pause" size=16 %}</span>
           <span id="btnPauseLabel">Pause</span>
-          <kbd class="kbd-hint">Ctrl+P</kbd>
+          <kbd class="kbd">Ctrl+P</kbd>
         </button>
-        <button class="btn-secondary" id="btnReplay">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-          </svg>
-          Replay
+        <button type="button" class="btn btn--ghost" id="btnReplay">
+          {% include "partials/_icon.html" with name="refresh" size=16 %}
+          <span>Replay</span>
         </button>
       </div>
 
-      <!-- ── Input area ── -->
-      <div id="inputArea" style="display:none" class="input-area">
-
-        <!-- Previous attempt (shown when revisiting a checked segment) -->
-        <div id="prevAttemptWrap" class="prev-attempt-wrap hidden">
-          <button id="btnTogglePrev" class="prev-attempt-toggle">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+      <div id="inputArea" class="stack hidden">
+        <div id="prevAttemptWrap" class="card card--compact stack stack--sm hidden">
+          <button type="button" id="btnTogglePrev" class="btn btn--ghost btn--sm">
             <span id="prevAttemptLabel">Last attempt</span>
-            <svg id="prevChevron" class="w-3.5 h-3.5 ml-auto transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-            </svg>
+            <span id="prevChevron">{% include "partials/_icon.html" with name="chevron-down" size=14 %}</span>
           </button>
-          <div id="prevAttemptBody" class="prev-attempt-body hidden">
-            <div class="score-row mb-1" id="prevScoreRow"></div>
-            <div class="token-display text-sm" id="prevTokenDisplay"></div>
+          <div id="prevAttemptBody" class="stack stack--sm hidden">
+            <div class="score-row" id="prevScoreRow"></div>
+            <div class="token-display" id="prevTokenDisplay"></div>
           </div>
         </div>
 
-        <!-- Draft restored badge -->
-        <div id="draftBadge" class="draft-badge hidden">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 11l6-6 3 3-6 6H9v-3z"/>
-          </svg>
-          Draft restored
-        </div>
+        <div id="draftBadge" class="text-xs text-muted hidden">Draft restored</div>
 
+        <label for="dictationInput" class="sr-only">Type what you hear</label>
         <textarea
           id="dictationInput"
-          class="dictation-textarea"
-          placeholder="Type what you hear…"
+          class="textarea"
+          placeholder="Type what you hear..."
           rows="3"
           autocomplete="off"
           autocorrect="off"
           autocapitalize="off"
           spellcheck="false"
         ></textarea>
+
         <div class="input-actions">
-          <button class="btn-check" id="btnCheck">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-            </svg>
-            Check
-            <kbd class="kbd-hint">Ctrl+Enter</kbd>
+          <button type="button" class="btn btn--primary" id="btnCheck">
+            <span>Check</span>
+            <kbd class="kbd">Ctrl+Enter</kbd>
           </button>
-          <button class="btn-ghost" id="btnReveal">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-            </svg>
-            Show Answer
+          <button type="button" class="btn btn--ghost" id="btnReveal">
+            {% include "partials/_icon.html" with name="eye" size=16 %}
+            <span>Show answer</span>
           </button>
         </div>
       </div>
 
-      <!-- ── Result area ── -->
-      <div id="resultArea" class="result-area" style="display:none">
+      <div id="resultArea" class="stack hidden">
         <div class="score-row" id="scoreRow"></div>
         <div class="token-display" id="tokenDisplay"></div>
         <div class="result-actions">
-          <button class="btn-primary" id="btnNext" style="display:none">
-            Next segment
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-            </svg>
-          </button>
-          <button class="btn-ghost" id="btnRetry" style="display:none">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-            </svg>
-            Try again
-          </button>
+          <button type="button" class="btn btn--primary hidden" id="btnNext">Next segment</button>
+          <button type="button" class="btn btn--secondary hidden" id="btnRetry">Try again</button>
         </div>
       </div>
 
-      <!-- ── Answer reveal ── -->
-      <div id="answerReveal" class="answer-reveal" style="display:none">
-        <span class="text-xs font-semibold text-blue-500 uppercase tracking-wide">Answer</span>
-        <p id="answerText" class="mt-1 text-gray-800 dark:text-gray-100 leading-relaxed"></p>
+      <div id="answerReveal" class="answer-reveal hidden">
+        <div class="text-xs text-muted text-semibold">Answer</div>
+        <p id="answerText" class="text-sm"></p>
       </div>
 
-      <!-- ── Keyboard hints ── -->
       <div class="kbd-row">
         <span><kbd class="kbd">Ctrl+Space</kbd> play</span>
-        <span><kbd class="kbd">Ctrl+P</kbd> pause/resume</span>
+        <span><kbd class="kbd">Ctrl+P</kbd> pause</span>
         <span><kbd class="kbd">Ctrl+Enter</kbd> check</span>
         <span><kbd class="kbd">Tab</kbd> next segment</span>
       </div>
-
-    </main>
+    </section>
   </div>
 </div>
 
-<!-- Add to Flashcard modal -->
+<!-- Add to Flashcard Modal -->
 <div id="fcModal" class="fc-modal-overlay hidden" role="dialog" aria-modal="true">
   <div class="fc-modal">
-    <!-- Header -->
     <div class="fc-modal-header">
-      <h3 class="fc-modal-title">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-        </svg>
-        Add to Flashcards
-      </h3>
-      <button id="fcModalClose" class="fc-close-btn" aria-label="Close">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
+      <h3 class="modal__title">Add to flashcards</h3>
+      <button type="button" id="fcModalClose" class="icon-btn" aria-label="Close">
+        {% include "partials/_icon.html" with name="x" size=18 %}
       </button>
     </div>
-
-    <!-- Word + details -->
     <div class="fc-modal-body">
-      <div class="fc-word-row">
-        <span id="fcWord" class="fc-word"></span>
-        <span id="fcPhonetic" class="fc-phonetic"></span>
-        <span id="fcPos" class="fc-pos"></span>
+      <div class="cluster">
+        <span id="fcWord" class="text-lg text-semibold"></span>
+        <span id="fcPhonetic" class="text-xs text-muted text-mono"></span>
+        <span id="fcPos" class="badge"></span>
       </div>
 
-      <!-- Loading state -->
-      <div id="fcLoading" class="fc-loading">
-        <svg class="animate-spin w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-        </svg>
-        Fetching word details…
+      <div id="fcLoading" class="cluster text-sm text-muted">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Fetching word details...</span>
       </div>
 
-      <!-- Definition fields -->
-      <div id="fcFields" class="hidden">
-        <label class="fc-label">English definition</label>
-        <textarea id="fcEnDef" class="fc-textarea" rows="2" placeholder="English definition…"></textarea>
-        <label class="fc-label mt-2">Vietnamese translation <span class="text-gray-400 font-normal">(optional)</span></label>
-        <textarea id="fcViDef" class="fc-textarea" rows="1" placeholder="Nghĩa tiếng Việt…"></textarea>
-      </div>
-
-      <!-- Deck selector -->
-      <div class="mt-3">
-        <label class="fc-label">Add to deck</label>
-        <div class="flex gap-2">
-          <select id="fcDeckSelect" class="fc-select flex-1">
-            <option value="">Loading decks…</option>
-          </select>
-          <a href="{% url 'deck_list' %}" target="_blank"
-             class="fc-new-deck-btn" title="Manage decks">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-            </svg>
-          </a>
+      <div id="fcFields" class="stack hidden">
+        <div class="field">
+          <label class="field__label" for="fcEnDef">English definition</label>
+          <textarea id="fcEnDef" class="textarea" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label class="field__label" for="fcViDef">Vietnamese meaning (optional)</label>
+          <textarea id="fcViDef" class="textarea" rows="1"></textarea>
         </div>
       </div>
 
-      <!-- Already exists notice -->
-      <div id="fcExistsNote" class="fc-exists-note hidden">
-        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-        </svg>
-        This word is already in your collection.
+      <div class="field">
+        <label class="field__label" for="fcDeckSelect">Deck</label>
+        <select id="fcDeckSelect" class="select">
+          <option value="">Loading decks...</option>
+        </select>
       </div>
-    </div>
 
-    <!-- Footer -->
+      <div id="fcExistsNote" class="alert alert--info hidden">This word is already in your collection.</div>
+    </div>
     <div class="fc-modal-footer">
-      <button id="fcSaveBtn" class="btn-check" disabled>
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-        </svg>
-        Add Flashcard
-      </button>
-      <button id="fcCancelBtn" class="btn-ghost">Cancel</button>
-      <span id="fcSaveStatus" class="text-sm ml-auto"></span>
+      <span id="fcSaveStatus" class="text-xs text-muted"></span>
+      <button type="button" id="fcCancelBtn" class="btn btn--secondary">Cancel</button>
+      <button type="button" id="fcSaveBtn" class="btn btn--primary" disabled>Add flashcard</button>
     </div>
   </div>
 </div>
 
-<!-- ── Comprehension Quiz Modal ── -->
+<!-- Comprehension Quiz Modal -->
 <div id="quizModal" class="quiz-modal-overlay hidden" role="dialog" aria-modal="true">
   <div class="quiz-modal">
-
-    <!-- Header -->
     <div class="quiz-modal-header">
-      <h3 class="quiz-modal-title">Comprehension Quiz</h3>
-      <button id="quizModalClose" class="quiz-close-btn" aria-label="Close">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
+      <h3 class="modal__title">Comprehension quiz</h3>
+      <button type="button" id="quizModalClose" class="icon-btn" aria-label="Close">
+        {% include "partials/_icon.html" with name="x" size=18 %}
       </button>
     </div>
 
-    <!-- Screen 1: Loading -->
     <div id="quizScreenLoading" class="quiz-screen">
-      <div class="quiz-loading-body">
-        <svg class="animate-spin w-8 h-8 text-indigo-500 mx-auto mb-3" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-        </svg>
-        <p class="text-gray-500 text-sm">Generating comprehension questions…</p>
-        <p class="text-gray-400 text-xs mt-1">This may take up to 30 seconds</p>
+      <div class="cluster text-sm text-muted">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Generating comprehension questions...</span>
       </div>
     </div>
 
-    <!-- Screen 2: Questions -->
     <div id="quizScreenQuestions" class="quiz-screen hidden">
-      <div class="quiz-progress-bar-track">
-        <div class="quiz-progress-bar-fill" id="quizProgressFill"></div>
+      <div class="progress">
+        <div class="progress__fill" id="quizProgressFill" style="width: 0%"></div>
       </div>
-      <p class="quiz-progress-label" id="quizProgressLabel">Question 1 / 10</p>
-      <p class="quiz-question-text" id="quizQuestionText"></p>
+      <p class="text-xs text-muted" id="quizProgressLabel">Question 1 / 10</p>
+      <p class="text-base text-semibold" id="quizQuestionText"></p>
       <div class="quiz-choices" id="quizChoices">
         <label class="quiz-choice" id="choiceA">
-          <input type="radio" name="quizAnswer" value="a">
+          <input type="radio" name="quizAnswer" value="a" />
           <span class="quiz-choice-key">A</span>
-          <span class="quiz-choice-text" id="choiceAText"></span>
+          <span id="choiceAText"></span>
         </label>
         <label class="quiz-choice" id="choiceB">
-          <input type="radio" name="quizAnswer" value="b">
+          <input type="radio" name="quizAnswer" value="b" />
           <span class="quiz-choice-key">B</span>
-          <span class="quiz-choice-text" id="choiceBText"></span>
+          <span id="choiceBText"></span>
         </label>
         <label class="quiz-choice" id="choiceC">
-          <input type="radio" name="quizAnswer" value="c">
+          <input type="radio" name="quizAnswer" value="c" />
           <span class="quiz-choice-key">C</span>
-          <span class="quiz-choice-text" id="choiceCText"></span>
+          <span id="choiceCText"></span>
         </label>
         <label class="quiz-choice" id="choiceD">
-          <input type="radio" name="quizAnswer" value="d">
+          <input type="radio" name="quizAnswer" value="d" />
           <span class="quiz-choice-key">D</span>
-          <span class="quiz-choice-text" id="choiceDText"></span>
+          <span id="choiceDText"></span>
         </label>
       </div>
       <div class="quiz-nav">
-        <button id="quizBtnPrev" class="btn-ghost quiz-nav-btn" disabled>← Previous</button>
-        <span></span>
-        <button id="quizBtnNext" class="btn-check quiz-nav-btn">Next →</button>
-        <button id="quizBtnSubmit" class="btn-check quiz-nav-btn hidden">Submit Quiz</button>
+        <button type="button" id="quizBtnPrev" class="btn btn--secondary btn--sm" disabled>Previous</button>
+        <button type="button" id="quizBtnNext" class="btn btn--primary btn--sm">Next</button>
+        <button type="button" id="quizBtnSubmit" class="btn btn--primary btn--sm hidden">Submit</button>
       </div>
     </div>
 
-    <!-- Screen 3: Results -->
     <div id="quizScreenResults" class="quiz-screen hidden">
-      <div class="quiz-score-display">
-        <div class="quiz-score-circle" id="quizScoreCircle">
-          <span id="quizScoreText"></span>
-        </div>
-        <p class="quiz-score-label" id="quizScoreLabel"></p>
+      <div class="stat">
+        <div class="stat__value" id="quizScoreText"></div>
+        <div class="stat__label" id="quizScoreLabel"></div>
       </div>
-      <div class="quiz-results-list" id="quizResultsList"></div>
+      <div class="stack stack--sm" id="quizResultsList"></div>
       <div class="quiz-results-actions">
-        <button id="quizBtnRetake" class="btn-secondary">Retake Quiz</button>
-        <button id="quizBtnCloseResults" class="btn-ghost">Close</button>
+        <button type="button" id="quizBtnRetake" class="btn btn--secondary">Retake</button>
+        <button type="button" id="quizBtnCloseResults" class="btn btn--ghost">Close</button>
       </div>
     </div>
-
   </div>
 </div>
 

@@ -1,32 +1,18 @@
+{% extends "base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrf_token }}">
-    <title>{% block title %}{{ manual_texts.learn_english }}{% endblock %}</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-    <link rel="stylesheet" href="{% static 'css/auth.css' %}">
-</head>
-<body>
-    <div class="auth-page min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div class="auth-bg-shape shape-1"></div>
-        <div class="auth-bg-shape shape-2"></div>
-        <div class="auth-bg-shape shape-3"></div>
+{% block container_class %}container container--auth auth-shell{% endblock %}
 
-        <div class="max-w-md w-full space-y-8 relative z-10 w-full">
-            {% block content_wrapper %}
-            <div class="auth-card glass-effect p-8 rounded-2xl">
-                {% block content %}{% endblock %}
-            </div>
-            {% endblock %}
-        </div>
-    </div>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/auth.css' %}" />
+{% endblock %}
 
-    {% block extra_body %}{% endblock %}
-    <script src="{% static 'js/pages/auth.js' %}"></script>
-</body>
-</html>
+{% block content %}
+<div class="auth-card">
+  {% block auth_content %}{% endblock %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/pages/auth.js' %}"></script>
+{% endblock %}

@@ -25,6 +25,8 @@ export function createStudyState() {
     currentAnswerCorrectness: undefined,
     totalQuestions: 0,
     answeredQuestions: 0,
+    isRevealed: false,
+    isActiveSession: false,
   };
 }
 
@@ -62,15 +64,6 @@ export function abbreviatePartOfSpeech(partOfSpeech) {
   return POS_ABBREVIATIONS[partOfSpeech.toLowerCase()] || partOfSpeech;
 }
 
-const CEFR_COLORS = {
-  A1: '#4CAF50',
-  A2: '#8BC34A',
-  B1: '#FFC107',
-  B2: '#FF9800',
-  C1: '#FF5722',
-  C2: '#F44336',
-};
-
 const CEFR_DESCRIPTIONS = {
   A1: 'Beginner',
   A2: 'Elementary',
@@ -84,22 +77,13 @@ export function getCefrLevelInfo(level) {
   if (!level) return null;
   return {
     level,
-    color: CEFR_COLORS[level] || '#9E9E9E',
-    description: CEFR_DESCRIPTIONS[level] || 'Unknown',
+    description: CEFR_DESCRIPTIONS[level] || 'Level',
   };
 }
 
-export function showStudyToast(message, color = '#10b981', durationMs = 2000) {
-  const el = document.createElement('div');
-  el.textContent = message;
-  el.style.cssText = `
-    position: fixed; top: 20px; right: 20px; background: ${color};
-    color: white; padding: 12px 20px; border-radius: 8px;
-    font-weight: 600; z-index: 10001; animation: slideIn 0.3s ease;
-  `;
-  document.body.appendChild(el);
-  setTimeout(() => {
-    el.style.animation = 'slideOut 0.3s ease';
-    setTimeout(() => el.remove(), 300);
-  }, durationMs);
+export function showStudyToast(message, type = 'info') {
+  if (type === 'error' || type === '#ef4444') window.Notify?.error(message);
+  else if (type === 'warning') window.Notify?.warning(message);
+  else if (type === 'success' || type === '#10b981') window.Notify?.success(message);
+  else window.Notify?.info(message);
 }

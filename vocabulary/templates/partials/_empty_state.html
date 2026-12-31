@@ -1,0 +1,22 @@
+{% comment %}Shared empty state partial.
+Vars: icon (default "book"), title, message, primary_url, primary_label, secondary_url, secondary_label
+{% endcomment %}
+<div class="empty-state">
+  <div class="empty-state__icon">
+    {% include "partials/_icon.html" with name=icon|default:"book" size=32 %}
+  </div>
+  <h2 class="empty-state__title">{{ title }}</h2>
+  {% if message %}
+  <p class="empty-state__body">{{ message }}</p>
+  {% endif %}
+  {% if primary_url or secondary_url %}
+  <div class="empty-state__actions">
+    {% if primary_url and primary_label %}
+    <a href="{{ primary_url }}" class="btn btn--primary">{{ primary_label }}</a>
+    {% endif %}
+    {% if secondary_url and secondary_label %}
+    <a href="{{ secondary_url }}" class="btn btn--secondary">{{ secondary_label }}</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

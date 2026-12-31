@@ -1,93 +1,88 @@
 {% extends "base.html" %}
 {% load static %}
+
 {% block title %}{{ manual_texts.my_decks }} - {{ manual_texts.learn_english }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/decks.css' %}" />
+{% endblock %}
+
 {% block content %}
-<link rel="stylesheet" href="{% static 'css/pages/deck_list.css' %}" />
+<div class="stack stack--lg">
+  {% url 'add_flashcard' as add_url %}
+  {% include "partials/_page_header.html" with title=manual_texts.my_decks primary_url=add_url primary_label=manual_texts.add_word %}
 
-<div class="deck-list-page">
-    <div class="page-header">
-        <h1>📚 {{ manual_texts.my_decks }}</h1>
+  <!-- Word search across all decks -->
+  <div class="stack stack--sm">
+    <div class="deck-search">
+      <div class="deck-search__wrap">
+        <div class="search-box">
+          <span class="search-box__icon">{% include "partials/_icon.html" with name="search" size=16 %}</span>
+          <label for="wordSearchInput" class="sr-only">Search words across decks</label>
+          <input
+            type="text"
+            id="wordSearchInput"
+            class="input"
+            placeholder="Search words across all decks..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="suggestionsDropdown" class="suggestions-dropdown"></div>
+      </div>
+      <button type="button" id="searchBtn" class="btn btn--secondary">Search</button>
     </div>
 
-    <!-- Word Search Section -->
-    <div class="search-section">
-        <div class="search-header">
-            <i class="fas fa-search"></i>
-            <h3>Search for Words in Your Decks</h3>
-        </div>
+    <div id="searchResults" class="card card--compact stack hidden"></div>
+  </div>
 
-        <div class="search-input-container">
-            <input
-                type="text"
-                id="wordSearchInput"
-                class="search-input"
-                placeholder="Enter an English word to search across all your decks..."
-                autocomplete="off"
-            >
-            <button id="searchBtn" class="search-btn">
-                <i class="fas fa-search"></i>
-                Search
-            </button>
-
-            <!-- Suggestions Dropdown -->
-            <div id="suggestionsDropdown" class="suggestions-dropdown">
-                <!-- Dynamic suggestions will be populated here -->
-            </div>
+  {% if decks %}
+    <div class="grid-3">
+      {% for deck in decks %}
+      <article class="deck-card-box deck-card-wrapper">
+        <div class="deck-card-box__top">
+          <a href="{% url 'deck_detail' deck.id %}" class="deck-card-box__link">{{ deck.name }}</a>
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger deck-card-box__delete delete-deck-btn"
+            data-deck-id="{{ deck.id }}"
+            data-deck-name="{{ deck.name }}"
+            aria-label="Delete {{ deck.name }}"
+            title="Delete deck"
+          >
+            {% include "partials/_icon.html" with name="trash" size=16 %}
+          </button>
         </div>
-
-        <div id="searchResults" class="search-results hidden">
-            <!-- Search results will be populated here -->
+        <div class="deck-card-box__meta">
+          <span>{{ deck.card_count }} {{ manual_texts.cards_text }}</span>
+          <span>{{ deck.created_at|date:"d M Y" }}</span>
         </div>
+      </article>
+      {% endfor %}
     </div>
-
-    {% if decks %}
-        <div class="deck-grid">
-            {% for deck in decks %}
-                <div class="deck-card-wrapper">
-                    <a href="{% url 'deck_detail' deck.id %}" class="deck-card">
-                        <div class="deck-actions">
-                            <button type="button" class="delete-deck-btn"
-                                    data-deck-id="{{ deck.id }}"
-                                    data-deck-name="{{ deck.name }}"
-                                    title="Delete deck">
-                                <i class="fas fa-trash"></i>
-                            </button>
-                        </div>
-                        <div>
-                            <h2>{{ deck.name }}</h2>
-                        </div>
-                        <div class="deck-info">
-                            <span>{{ deck.card_count }} {{ manual_texts.cards_text }}</span>
-                            <span class="created-date">{{ deck.created_at|date:"d M Y" }}</span>
-                        </div>
-                    </a>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <div class="no-decks">
-            <h2>{{ manual_texts.no_decks_yet }}</h2>
-            <p>{{ manual_texts.get_started_by }} <a href="{% url 'add_flashcard' %}">{{ manual_texts.adding_flashcards }}</a>!</p>
-        </div>
-    {% endif %}
+  {% else %}
+    {% include "partials/_empty_state.html" with icon="layers" title=manual_texts.no_decks_yet message="Add your first vocabulary word to create a deck." primary_url=add_url primary_label=manual_texts.add_word %}
+  {% endif %}
 </div>
 
-<!-- Delete Confirmation Modal -->
-<div id="deleteConfirmationModal" class="confirmation-modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3><i class="fas fa-exclamation-triangle"></i> Delete Deck</h3>
-        </div>
-        <div class="modal-body">
-            <p>Are you sure you want to delete the deck <strong id="deckNameToDelete"></strong>?</p>
-            <p><small>This action cannot be undone. All flashcards in this deck will also be deleted.</small></p>
-        </div>
-        <div class="modal-actions">
-            <button type="button" class="modal-btn btn-cancel">Cancel</button>
-            <button type="button" class="modal-btn btn-delete">Delete</button>
-        </div>
+<!-- Shared Delete Confirmation Modal -->
+<div id="deleteConfirmationModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteDeckTitle">
+  <div class="modal__backdrop btn-cancel"></div>
+  <div class="modal__panel modal__panel--sm">
+    <div class="modal__header">
+      <h3 class="modal__title" id="deleteDeckTitle">Delete deck?</h3>
+      <button type="button" class="icon-btn btn-cancel" aria-label="Close">
+        {% include "partials/_icon.html" with name="x" size=18 %}
+      </button>
     </div>
+    <div class="modal__body stack stack--sm">
+      <p class="text-sm">Delete <strong id="deckNameToDelete"></strong> and all flashcards inside it?</p>
+      <p class="text-xs text-muted">This action cannot be undone.</p>
+    </div>
+    <div class="modal__footer">
+      <button type="button" class="btn btn--secondary btn-cancel">{{ manual_texts.cancel }}</button>
+      <button type="button" class="btn btn--danger-solid btn-delete">{{ manual_texts.delete }}</button>
+    </div>
+  </div>
 </div>
 {% endblock %}
 

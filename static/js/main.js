@@ -1,6 +1,4 @@
-/* ==========================================================================
-   LearnEnglish App - Main JavaScript
-   ========================================================================== */
+/* Learn Vocabulary — Global navigation, dropdowns, avatar upload, audio proxy */
 
 function speakText(text) {
   if (!window.speechSynthesis || !text) return;
@@ -10,242 +8,187 @@ function speakText(text) {
   utterance.rate = 0.9;
   window.speechSynthesis.speak(utterance);
 }
+window.speakText = speakText;
 
-// Route audio from hosts that block cross-origin browser requests (e.g. Cambridge
-// Dictionary returns 403 + Cross-Origin-Resource-Policy) through the server proxy.
+// Route cross-origin blocked audio (e.g. Cambridge Dictionary) through server proxy.
 window.resolveAudioUrl = function (url) {
   if (!url) return '';
   try {
     const parsed = new URL(url, window.location.origin);
-    if (parsed.hostname === 'dictionary.cambridge.org' || parsed.hostname.endsWith('.dictionary.cambridge.org')) {
+    if (
+      parsed.hostname === 'dictionary.cambridge.org' ||
+      parsed.hostname.endsWith('.dictionary.cambridge.org')
+    ) {
       return '/api/audio-proxy/?url=' + encodeURIComponent(parsed.href);
     }
-  } catch (e) {
-    // fall through and return original url
+  } catch {
+    // Fall through and return original URL
   }
   return url;
 };
 
-document.addEventListener('DOMContentLoaded', function() {
-    
-    // Track all dropdown menus for mutual exclusion
-    const dropdownMenus = [];
-    
-    // Generic dropdown toggle function with mutual exclusion
-    const setupDropdown = (toggleId, menuId) => {
-        const toggle = document.getElementById(toggleId);
-        const menu = document.getElementById(menuId);
+document.addEventListener('DOMContentLoaded', () => {
+  const csrfToken = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-        if (toggle && menu) {
-            // Add menu to tracking array
-            dropdownMenus.push(menu);
-            
-            toggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                
-                // Close all other dropdowns first
-                dropdownMenus.forEach(otherMenu => {
-                    if (otherMenu !== menu) {
-                        otherMenu.classList.add('hidden');
-                    }
-                });
-                
-                // Toggle current dropdown
-                menu.classList.toggle('hidden');
-            });
-
-            document.addEventListener('click', (e) => {
-                if (!menu.contains(e.target) && !toggle.contains(e.target)) {
-                    menu.classList.add('hidden');
-                }
-            });
-        }
+  // Graceful avatar fallback when image fails to load
+  document.querySelectorAll('[data-avatar-img]').forEach((img) => {
+    const showFallback = () => {
+      img.classList.add('hidden');
+      const fallback = img.parentElement?.querySelector('[data-avatar-fallback]');
+      fallback?.classList.remove('hidden');
     };
+    img.addEventListener('error', showFallback);
+    if (img.complete && img.naturalWidth === 0) showFallback();
+  });
 
-    // Setup User and Language dropdowns
-    setupDropdown('user-toggle', 'user-menu');
-    setupDropdown('lang-toggle', 'lang-menu');
+  // Mutual-exclusion dropdowns (More, Language, User)
+  const dropdowns = [];
+  const closeAllDropdowns = (exceptMenu = null) => {
+    dropdowns.forEach(({ toggle, menu }) => {
+      if (menu !== exceptMenu) {
+        menu.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  };
 
-    // Avatar upload handler
-    const avatarInput = document.getElementById('avatarInput');
-    if (avatarInput) {
-        avatarInput.addEventListener('change', function() {
-            const file = this.files && this.files[0];
-            if (!file) return;
-            const formData = new FormData();
-            formData.append('avatar', file);
+  const setupDropdown = (toggleId, menuId) => {
+    const toggle = document.getElementById(toggleId);
+    const menu = document.getElementById(menuId);
+    if (!toggle || !menu) return;
+    dropdowns.push({ toggle, menu });
 
-            // Show loading overlay on avatars
-            const desktopLoading = document.getElementById('avatarLoading');
-            const mobileLoading = document.getElementById('mobileAvatarLoading');
-            if (desktopLoading) desktopLoading.classList.remove('hidden');
-            if (mobileLoading) mobileLoading.classList.remove('hidden');
-
-            fetch('/profile/avatar/', {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
-                },
-                body: formData
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success && data.avatar_url) {
-                    // Update avatar images on the page if present
-                    const desktopAvatar = document.querySelector('#user-toggle img');
-                    if (desktopAvatar) desktopAvatar.src = data.avatar_url;
-                    const mobileAvatar = document.querySelector('#mobile-menu img');
-                    if (mobileAvatar) mobileAvatar.src = data.avatar_url;
-                } else {
-                    console.error('Upload avatar failed:', data.error);
-                }
-            })
-            .catch(err => console.error('Upload avatar error:', err))
-            .finally(() => {
-                if (desktopLoading) desktopLoading.classList.add('hidden');
-                if (mobileLoading) mobileLoading.classList.add('hidden');
-                this.value = '';
-            });
-        });
-    }
-
-    // ==========================================================================
-    // Mobile Navigation
-    // ==========================================================================
-    const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-    const mobileMenu = document.getElementById('mobile-menu');
-    
-    if (mobileMenuToggle && mobileMenu) {
-        mobileMenuToggle.addEventListener('click', () => {
-            // Close all dropdown menus when mobile menu is toggled
-            dropdownMenus.forEach(menu => {
-                menu.classList.add('hidden');
-            });
-            
-            mobileMenu.classList.toggle('hidden');
-            // Toggle icons inside the button
-            const icons = mobileMenuToggle.querySelectorAll('svg');
-            icons.forEach(icon => icon.classList.toggle('hidden'));
-        });
-    }
-
-    // ==========================================================================
-    // Language Form Submission
-    // ==========================================================================
-    // Language menu buttons (manual language switch without Django i18n)
-    const langMenu = document.getElementById('lang-menu');
-    if (langMenu) {
-        const langButtons = langMenu.querySelectorAll('button[data-lang]');
-        langButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const target = btn.getAttribute('data-lang');
-                fetch('/api/set-language/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
-                    },
-                    body: JSON.stringify({ language: target })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data && data.success) {
-                        // Close menu and reload to apply
-                        langMenu.classList.add('hidden');
-                        window.location.reload();
-                    } else {
-                        console.error('Set language failed:', data);
-                    }
-                })
-                .catch(err => console.error('Set language error:', err));
-            });
-        });
-    }
-
-    // ==========================================================================
-    // Form Enhancements
-    // ==========================================================================
-    
-    // Auto-focus first input in forms
-    const firstInput = document.querySelector('form input:not([type="hidden"]):first-of-type');
-    if (firstInput && !firstInput.hasAttribute('readonly')) {
-        firstInput.focus();
-    }
-
-    // ==========================================================================
-    // Accessibility Enhancements
-    // ==========================================================================
-    
-    // Keyboard navigation for dropdowns
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            // Close all open dropdowns
-            dropdownMenus.forEach(menu => {
-                if(menu) menu.classList.add('hidden');
-            });
-            
-            // Close mobile menu if open
-            if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
-                mobileMenu.classList.add('hidden');
-                // Reset mobile menu icon state
-                if (mobileMenuToggle) {
-                    const icons = mobileMenuToggle.querySelectorAll('svg');
-                    if (icons.length > 1) {
-                        icons[0].classList.remove('hidden'); // Show hamburger
-                        icons[1].classList.add('hidden');    // Hide close icon
-                    }
-                }
-            }
-        }
+    toggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = menu.classList.contains('hidden');
+      closeAllDropdowns(menu);
+      menu.classList.toggle('hidden', !willOpen);
+      toggle.setAttribute('aria-expanded', String(willOpen));
     });
 
-    // ==========================================================================
-    // Favorites Count in Navigation
-    // ==========================================================================
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target) && !toggle.contains(e.target)) {
+        menu.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  };
 
-    function initializeFavoritesCount() {
-        // Check if user is authenticated (favorites count elements exist)
-        const navFavoritesCount = document.getElementById('nav-favorites-count');
-        const mobileFavoritesCount = document.getElementById('mobile-favorites-count');
+  setupDropdown('more-toggle', 'more-menu');
+  setupDropdown('lang-toggle', 'lang-menu');
+  setupDropdown('user-toggle', 'user-menu');
 
-        if (!navFavoritesCount && !mobileFavoritesCount) {
-            return;
-        }
+  // Mobile navigation drawer
+  const mobileToggle = document.getElementById('mobile-menu-toggle');
+  const mobileMenu = document.getElementById('mobile-menu');
+  if (mobileToggle && mobileMenu) {
+    mobileToggle.addEventListener('click', () => {
+      closeAllDropdowns();
+      const willOpen = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden', !willOpen);
+      mobileToggle.setAttribute('aria-expanded', String(willOpen));
+      mobileToggle.querySelectorAll('svg').forEach((svg) => svg.classList.toggle('hidden'));
+    });
+  }
 
-        // Load favorites count from API
-        fetch('/api/favorites/count/', {
-            method: 'GET',
-            headers: {
-                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const count = data.count;
-
-                // Update both desktop and mobile navigation
-                if (navFavoritesCount) {
-                    navFavoritesCount.textContent = count;
-                    navFavoritesCount.style.display = count > 0 ? 'inline' : 'none';
-                }
-
-                if (mobileFavoritesCount) {
-                    mobileFavoritesCount.textContent = count;
-                    mobileFavoritesCount.style.display = count > 0 ? 'inline' : 'none';
-                }
-            } else {
-                console.error('Failed to load favorites count:', data.error);
-            }
-        })
-        .catch(error => {
-            console.error('Error loading favorites count:', error);
-        });
+  // Escape closes open menus and mobile drawer
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    closeAllDropdowns();
+    if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+      mobileMenu.classList.add('hidden');
+      mobileToggle?.setAttribute('aria-expanded', 'false');
+      const svgs = mobileToggle?.querySelectorAll('svg') || [];
+      if (svgs.length > 1) {
+        svgs[0].classList.remove('hidden');
+        svgs[1].classList.add('hidden');
+      }
     }
+  });
 
-    // Initialize favorites count
-    initializeFavoritesCount();
+  // Avatar upload (desktop + mobile)
+  const bindAvatarInput = (inputId) => {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    input.addEventListener('change', function () {
+      const file = this.files?.[0];
+      if (!file) return;
+      const formData = new FormData();
+      formData.append('avatar', file);
+      const loading = document.getElementById('avatarLoading');
+      loading?.classList.remove('hidden');
 
-    // Make favorites count function globally available for other scripts
-    window.updateFavoritesCount = initializeFavoritesCount;
+      fetch('/profile/avatar/', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': csrfToken() },
+        body: formData,
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && data.avatar_url) {
+            const img = document.querySelector('[data-avatar-img]');
+            const fallback = document.querySelector('[data-avatar-fallback]');
+            if (img) {
+              img.src = data.avatar_url;
+              img.classList.remove('hidden');
+            }
+            fallback?.classList.add('hidden');
+            window.Notify?.success('Avatar updated.');
+          } else {
+            window.Notify?.error(data.error || 'Could not update avatar.');
+          }
+        })
+        .catch(() => window.Notify?.error('Could not update avatar.'))
+        .finally(() => {
+          loading?.classList.add('hidden');
+          this.value = '';
+        });
+    });
+  };
+  bindAvatarInput('avatarInput');
+  bindAvatarInput('avatarInputMobile');
+
+  // Language switcher
+  const langMenu = document.getElementById('lang-menu');
+  langMenu?.querySelectorAll('button[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-lang');
+      fetch('/api/set-language/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken() },
+        body: JSON.stringify({ language: target }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.success) {
+            closeAllDropdowns();
+            window.location.reload();
+          }
+        })
+        .catch(() => {});
+    });
+  });
+
+  // Favorites count in More menu & mobile drawer
+  function initializeFavoritesCount() {
+    const navCount = document.getElementById('nav-favorites-count');
+    const mobileCount = document.getElementById('mobile-favorites-count');
+    if (!navCount && !mobileCount) return;
+
+    fetch('/api/favorites/count/', { headers: { 'X-CSRFToken': csrfToken() } })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!data.success) return;
+        const count = Number(data.count || 0);
+        [navCount, mobileCount].forEach((el) => {
+          if (!el) return;
+          el.textContent = String(count);
+          el.classList.toggle('hidden', count <= 0);
+        });
+      })
+      .catch(() => {});
+  }
+
+  initializeFavoritesCount();
+  window.updateFavoritesCount = initializeFavoritesCount;
 });

@@ -1,0 +1,22 @@
+{% comment %}Shared page header partial.
+Optional vars: title, subtitle, back_url, back_label, primary_url, primary_label
+{% endcomment %}
+<div class="page-header">
+  <div class="page-header__heading">
+    {% if back_url %}
+    <a href="{{ back_url }}" class="page-header__back">
+      {% include "partials/_icon.html" with name="arrow-left" size=16 %}
+      <span>{{ back_label|default:"Back" }}</span>
+    </a>
+    {% endif %}
+    <h1>{{ title }}</h1>
+    {% if subtitle %}
+    <p class="page-header__subtitle">{{ subtitle }}</p>
+    {% endif %}
+  </div>
+  {% if primary_url and primary_label %}
+  <div class="page-header__actions">
+    <a href="{{ primary_url }}" class="btn btn--primary">{{ primary_label }}</a>
+  </div>
+  {% endif %}
+</div>

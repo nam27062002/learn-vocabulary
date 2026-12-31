@@ -4,93 +4,74 @@
 {% block title %}{{ manual_texts.add_flashcard }} - {{ manual_texts.learn_english }}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/add_flashcard.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/add_flashcard.css' %}" />
 {% endblock %}
 
 {% block content %}
-<meta name="csrf-token" content="{{ csrf_token }}" />
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<div class="stack stack--lg">
+  {% include "partials/_page_header.html" with title=manual_texts.add_new_flashcard subtitle=manual_texts.add_vocabulary_description %}
 
-<div class="add-flashcard-page">
-
-
-  <div class="afc-page-header">
-    <div>
-      <h1>{{ manual_texts.add_new_flashcard }}</h1>
-      <p class="header-subtitle">{{ manual_texts.add_vocabulary_description }}</p>
+  <div class="afc-toolbar">
+    <div class="field afc-deck-field">
+      <label class="field__label" for="deck-selector">{{ manual_texts.select_deck }}</label>
+      <select id="deck-selector" name="deck" class="select">
+        <option value="">{{ manual_texts.please_select_deck }}</option>
+        <option value="new_deck">{{ manual_texts.create_new_deck }}</option>
+        {% for deck in decks %}
+          <option value="{{ deck.id }}">{{ deck.name }}</option>
+        {% endfor %}
+      </select>
     </div>
-    <div class="afc-header-right">
-      <div class="afc-deck-wrap">
-        <label for="deck-selector">{{ manual_texts.select_deck }}</label>
-        <select id="deck-selector" name="deck">
-          <option value="">{{ manual_texts.please_select_deck }}</option>
-          <option value="new_deck">{{ manual_texts.create_new_deck }}</option>
-          {% for deck in decks %}
-            <option value="{{ deck.id }}">{{ deck.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="afc-auto-image-group">
-        <span class="auto-image-toggle-label">🖼️ Auto-image</span>
-        <label class="toggle-switch" for="auto-image-toggle">
-          <input type="checkbox" id="auto-image-toggle">
-          <span class="toggle-track"></span>
-        </label>
-        <span id="auto-image-toggle-state">OFF</span>
-      </div>
+
+    <div class="cluster">
+      <label class="toggle">
+        <span>Auto-image</span>
+        <input type="checkbox" id="auto-image-toggle" />
+      </label>
+      <span id="auto-image-toggle-state" class="sr-only">OFF</span>
+      <button type="button" id="quick-add-toggle-btn" class="btn btn--secondary">
+        {{ manual_texts.quick_add_multiple_words }}
+      </button>
+      <button type="button" id="vstep-suggest-btn" class="btn btn--secondary">
+        {{ manual_texts.vstep_suggest_short }}
+      </button>
     </div>
   </div>
 
-  <!-- Import toolbar -->
-  <div class="afc-import-toolbar">
-    <button type="button" id="quick-add-toggle-btn" class="afc-import-btn primary">
-      ⚡ {{ manual_texts.quick_add_multiple_words }}
-    </button>
-    <button type="button" id="vstep-suggest-btn" class="afc-import-btn">
-      {{ manual_texts.vstep_suggest_short }}
-    </button>
-  </div>
-
-  <!-- Quick Add panel (hidden by default, toggled by JS) -->
-  <div class="quick-add-section" id="quick-add-panel">
-    <div class="quick-add-header">
-      <span>⚡</span>
-      <h3>{{ manual_texts.quick_add_multiple_words }}</h3>
+  <!-- Collapsible Bulk Add panel -->
+  <div id="quick-add-panel" class="card stack afc-panel">
+    <div class="cluster cluster--between">
+      <h2 class="text-base">{{ manual_texts.quick_add_multiple_words }}</h2>
+      <span class="text-xs text-muted">{{ manual_texts.quick_add_info }}</span>
     </div>
     <textarea
       id="quick-add-input"
-      class="quick-add-input"
+      class="textarea"
       placeholder="{{ manual_texts.quick_add_placeholder }}"
-      rows="3"></textarea>
-    <div class="quick-add-controls">
-      <div class="quick-add-info">{{ manual_texts.quick_add_info }}</div>
-      <button id="generate-cards-btn" type="button" class="generate-cards-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-        </svg>
+      rows="3"
+    ></textarea>
+    <div class="cluster cluster--between">
+      <div id="processing-indicator" class="afc-processing">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="processing-text">{{ manual_texts.processing_words }}</span>
+      </div>
+      <button id="generate-cards-btn" type="button" class="btn btn--secondary">
         {{ manual_texts.generate_cards }}
       </button>
     </div>
-    <div id="processing-indicator" class="processing-indicator">
-      <div class="spinner"></div>
-      <span id="processing-text">{{ manual_texts.processing_words }}</span>
-    </div>
   </div>
 
-  <!-- VSTEP section (hidden via CSS, only its button is in toolbar) -->
-  <div class="vstep-suggestion-section">
-    <div id="vstep-processing" class="processing-indicator">
-      <div class="spinner"></div>
-      <span id="vstep-processing-text">{{ manual_texts.vstep_processing_text }}</span>
-    </div>
+  <div id="vstep-processing" class="afc-processing">
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="vstep-processing-text">{{ manual_texts.vstep_processing_text }}</span>
   </div>
 
-  <div class="afc-section-header">
+  <div class="cluster cluster--between">
     <h2>{{ manual_texts.cards_section_title }}</h2>
-    <span class="afc-card-count" id="afc-card-count">1 {{ manual_texts.card_count_unit }}</span>
+    <span class="badge" id="afc-card-count">1 {{ manual_texts.card_count_unit }}</span>
   </div>
 
-  <div class="flashcard-container" id="flashcard-container"
+  <div class="afc-cards" id="flashcard-container"
        data-suggest-words-url="{% url 'suggest_words' %}"
        data-word-details-url="{% url 'get_word_details_api' %}"
        data-translate-url="{% url 'translate_to_vietnamese' %}"
@@ -99,184 +80,177 @@
     <div class="flashcard-section" data-card-index="1">
       <div class="flashcard-header">
         <div class="flashcard-header-left">
-          <button type="button" class="action-icon drag-handle" title="{{ manual_texts.drag_to_move }}">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="3" y1="6" x2="21" y2="6"/>
-              <line x1="3" y1="12" x2="21" y2="12"/>
-              <line x1="3" y1="18" x2="21" y2="18"/>
-            </svg>
-          </button>
           <span class="card-number">1</span>
-          <div class="cefr-badge" style="display:none;" data-level="">
+          <span class="badge cefr-badge hidden" data-level="">
             <span class="cefr-text"></span>
-            <span class="cefr-tooltip"></span>
-          </div>
-          <span class="afc-card-status"></span>
+            <span class="cefr-tooltip sr-only"></span>
+          </span>
+          <span class="afc-card-status text-xs text-muted"></span>
         </div>
-        <div class="actions">
-          <button type="button" class="action-icon delete-card-btn" title="{{ manual_texts.delete_card }}">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>
-            </svg>
+        <div class="cluster">
+          <button type="button" class="icon-btn move-up-btn" aria-label="Move card up" title="Move up">
+            {% include "partials/_icon.html" with name="arrow-up" size=16 %}
+          </button>
+          <button type="button" class="icon-btn move-down-btn" aria-label="Move card down" title="Move down">
+            {% include "partials/_icon.html" with name="arrow-down" size=16 %}
+          </button>
+          <button type="button" class="icon-btn icon-btn--danger delete-card-btn" aria-label="{{ manual_texts.delete_card }}" title="{{ manual_texts.delete_card }}">
+            {% include "partials/_icon.html" with name="trash" size=16 %}
           </button>
         </div>
       </div>
+
       <div class="card-content-wrapper">
-        <div class="main-content-area">
-          <!-- Term + Phonetic cùng hàng -->
-          <div class="input-group">
+        <div class="stack">
+          <div class="grid-2">
             <div class="input-field">
-              <label for="term1">{{ manual_texts.term_label }}</label>
-              <input type="text" id="term1" name="term1" class="term-input"
+              <label class="field__label" for="term1">{{ manual_texts.term_label }}</label>
+              <input type="text" id="term1" name="term1" class="input term-input"
                      placeholder="{{ manual_texts.term_placeholder }}" autocomplete="off" />
-              <div id="suggestions1" class="suggestions-list" style="display:none;"></div>
+              <div id="suggestions1" class="suggestions-list hidden"></div>
             </div>
             <div class="input-field">
-              <label for="phonetic1">{{ manual_texts.phonetic_label }}</label>
-              <input type="text" id="phonetic1" name="phonetic1" class="phonetic-input"
+              <label class="field__label" for="phonetic1">{{ manual_texts.phonetic_label }}</label>
+              <input type="text" id="phonetic1" name="phonetic1" class="input phonetic-input"
                      placeholder="{{ manual_texts.phonetic_placeholder }}" />
             </div>
           </div>
 
-          <!-- English Definition -->
-          <div class="english-def-container">
-            <div class="input-field">
-              <label for="definition1">{{ manual_texts.english_definition_label }}</label>
-              <textarea id="definition1" name="definition1" class="definition-textarea" rows="4"
-                        placeholder="{{ manual_texts.definition_placeholder }}"></textarea>
-              <div class="definition-suggestions suggestions-list" style="display:none;"></div>
-            </div>
-          </div>
-
-          <!-- POS + Audio info -->
           <div class="auto-info inactive">
             <span class="auto-pos">{{ manual_texts.part_of_speech }}</span>
-            <span class="auto-audio">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
-              </svg>
+            <button type="button" class="btn btn--ghost btn--sm auto-audio">
+              {% include "partials/_icon.html" with name="volume" size=14 %}
               <span>{{ manual_texts.listen }}</span>
-            </span>
+            </button>
           </div>
 
-          <!-- Vietnamese Definition -->
-          <div class="vietnamese-block-container">
-            <div class="input-field">
-              <label for="vietnamese_definition1">{{ manual_texts.vietnamese_definition_label }}</label>
-              <textarea id="vietnamese_definition1" name="vietnamese_definition1"
-                        class="vietnamese-textarea" rows="2"
-                        placeholder="{{ manual_texts.vietnamese_placeholder }}"></textarea>
-            </div>
-          </div>
-
-          <!-- Example Sentence -->
           <div class="input-field">
-            <label>
-              Example Sentence
-              <span class="example-auto-badge" style="display:none;">✦ auto-generated</span>
-              <button type="button" class="example-speak-btn" title="Play example" style="display:none;">🔊</button>
-            </label>
-            <textarea class="example-textarea" rows="2"
+            <label class="field__label" for="definition1">{{ manual_texts.english_definition_label }}</label>
+            <textarea id="definition1" name="definition1" class="textarea definition-textarea" rows="3"
+                      placeholder="{{ manual_texts.definition_placeholder }}"></textarea>
+            <div class="definition-suggestions suggestions-list hidden"></div>
+          </div>
+
+          <div class="input-field">
+            <label class="field__label" for="vietnamese_definition1">{{ manual_texts.vietnamese_definition_label }}</label>
+            <textarea id="vietnamese_definition1" name="vietnamese_definition1" class="textarea vietnamese-textarea" rows="2"
+                      placeholder="{{ manual_texts.vietnamese_placeholder }}"></textarea>
+          </div>
+
+          <div class="input-field">
+            <div class="cluster cluster--between">
+              <label class="field__label">Example sentence</label>
+              <div class="cluster">
+                <span class="badge example-auto-badge hidden">auto</span>
+                <button type="button" class="icon-btn example-speak-btn hidden" aria-label="Play example" title="Play example">
+                  {% include "partials/_icon.html" with name="volume" size=16 %}
+                </button>
+              </div>
+            </div>
+            <textarea class="textarea example-textarea" rows="2"
                       placeholder="e.g. She is a resilient person who bounced back after every setback."></textarea>
-            <input type="hidden" class="example-source-input" value="">
+            <input type="hidden" class="example-source-input" value="" />
           </div>
         </div>
 
         <div class="image-upload-wrapper">
           <div class="image-upload" id="imageUpload1">
             <input type="file" accept="image/*" id="fileInput1" />
-            <img class="preview" id="imgPreview1" style="display:none;" />
-            <button type="button" id="deleteImg1" class="delete-img-btn">&times;</button>
-                        <div class="image-generation-overlay" aria-hidden="true">
-                            <span class="image-generation-spinner"></span>
-                            <span class="image-generation-text">Generating image...</span>
-                        </div>
+            <img class="preview hidden" id="imgPreview1" alt="" />
+            <button type="button" id="deleteImg1" class="delete-img-btn" aria-label="Remove image">&times;</button>
+            <div class="image-generation-overlay" aria-hidden="true">
+              <span class="spinner"></span>
+              <span>Generating...</span>
+            </div>
             <div class="image-upload-content">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
-              </svg>
+              {% include "partials/_icon.html" with name="upload" size=20 %}
               <span>{{ manual_texts.upload_image }}</span>
             </div>
           </div>
-                    <button type="button" class="afc-img-gen-btn" id="img-gen-btn1" data-default-label="{{ manual_texts.generate_ai_image_btn }}">{{ manual_texts.generate_ai_image_btn }}</button>
+          <button type="button" class="btn btn--secondary btn--sm afc-img-gen-btn" id="img-gen-btn1"
+                  data-default-label="{{ manual_texts.generate_ai_image_btn }}">
+            {{ manual_texts.generate_ai_image_btn }}
+          </button>
         </div>
       </div>
     </div>
   </div>
-  <div class="button-group">
-    <button id="add-card-btn" type="button">{{ manual_texts.add_new_card }}</button>
-  </div>
 
-  <div class="save-section">
-    <span class="afc-save-status" id="afc-save-status"></span>
-    <button id="save-all-btn" type="button">{{ manual_texts.save_all_flashcards }}</button>
-  </div>
-
-  <!-- Full-screen loading overlay -->
-  <div id="save-loading-overlay" class="save-loading-overlay">
-    <div class="save-loading-content">
-      <div class="save-loading-spinner"></div>
-      <span class="save-loading-text">{{ manual_texts.saving }}</span>
+  <div class="afc-footer">
+    <div class="cluster">
+      <button id="add-card-btn" type="button" class="btn btn--secondary">
+        {% include "partials/_icon.html" with name="plus" size=16 %}
+        <span>{{ manual_texts.add_new_card }}</span>
+      </button>
+      <span class="text-sm text-muted" id="afc-save-status"></span>
     </div>
+    <button id="save-all-btn" type="button" class="btn btn--primary">
+      {{ manual_texts.save_all_flashcards }}
+    </button>
   </div>
+</div>
 
-
-
-  <script id="add-flashcard-config" type="application/json">
-  {
-    "urls": {
-      "createDeck": "{% url 'create_deck_api' %}",
-      "vstepSuggestions": "{% url 'api_vstep_suggestions' %}",
-      "saveFlashcards": "{% url 'save_flashcards' %}"
-    },
-    "labels": {
-      "generateAiImageBtn": "{{ manual_texts.generate_ai_image_btn|escapejs }}",
-      "createNewDeckTitle": "{{ manual_texts.create_new_deck_title|escapejs }}",
-      "deckNameLabel": "{{ manual_texts.deck_name_label|escapejs }}",
-      "deckNamePlaceholder": "{{ manual_texts.deck_name_placeholder|escapejs }}",
-      "cancel": "{{ manual_texts.cancel|escapejs }}",
-      "deckCreatedSuccess": "{{ manual_texts.deck_created_success|escapejs }}",
-      "unknownError": "{{ manual_texts.unknown_error|escapejs }}",
-      "duplicateWordDetected": "{{ manual_texts.duplicate_word_detected|escapejs }}",
-      "wordAlreadyExists": "{{ manual_texts.word_already_exists|escapejs }}",
-      "useDifferentWord": "{{ manual_texts.use_different_word|escapejs }}",
-      "listen": "{{ manual_texts.listen|escapejs }}",
-      "partOfSpeech": "{{ manual_texts.part_of_speech|escapejs }}",
-      "translating": "{{ manual_texts.translating|escapejs }}",
-      "translationNotAvailable": "{{ manual_texts.translation_not_available|escapejs }}",
-      "translationError": "{{ manual_texts.translation_error|escapejs }}",
-      "cannotDeleteOnlyCard": "{{ manual_texts.cannot_delete_only_card|escapejs }}",
-      "processingWords": "{{ manual_texts.processing_words|escapejs }}",
-      "saving": "{{ manual_texts.saving|escapejs }}",
-      "enterWordsPipe": "{{ manual_texts.enter_words_pipe|escapejs }}",
-      "selectDeckBeforeAdding": "{{ manual_texts.select_deck_before_adding|escapejs }}",
-      "processingWordIndividual": "{{ manual_texts.processing_word_individual|escapejs }}",
-      "processingErrorMessage": "{{ manual_texts.processing_error_message|escapejs }}",
-      "wordsAddedSuccessfully": "{{ manual_texts.words_added_successfully|escapejs }}",
-      "duplicateWordsSkipped": "{{ manual_texts.duplicate_words_skipped|escapejs }}",
-      "wordsWithErrors": "{{ manual_texts.words_with_errors|escapejs }}",
-      "noWordsProcessed": "{{ manual_texts.no_words_processed|escapejs }}",
-      "quickAddResults": "{{ manual_texts.quick_add_results|escapejs }}",
-      "vstepProcessingText": "{{ manual_texts.vstep_processing_text|escapejs }}",
-      "vstepErrorMessage": "{{ manual_texts.vstep_error_message|escapejs }}",
-      "replaceExistingCards": "{{ manual_texts.replace_existing_cards|escapejs }}",
-      "replaceCardsConfirmationHtml": "{{ manual_texts.replace_cards_confirmation_html|escapejs }}",
-      "yesReplaceAll": "{{ manual_texts.yes_replace_all|escapejs }}",
-      "selectDeckBeforeSaving": "{{ manual_texts.select_deck_before_saving|escapejs }}",
-      "duplicateWordsDetected": "{{ manual_texts.duplicate_words_detected|escapejs }}",
-      "duplicateWordsMessageHtml": "{{ manual_texts.duplicate_words_message_html|escapejs }}",
-      "enterAtLeastOneWord": "{{ manual_texts.enter_at_least_one_word|escapejs }}",
-      "wordsAddedToCollection": "{{ manual_texts.words_added_to_collection|escapejs }}",
-      "errorOccurredMessage": "{{ manual_texts.error_occurred_message|escapejs }}",
-      "connectionErrorMessage": "{{ manual_texts.connection_error_message|escapejs }}",
-      "cardCountUnit": "{{ manual_texts.card_count_unit|escapejs }}",
-      "statusCardsReady": "{{ manual_texts.status_cards_ready|escapejs }}",
-      "statusCardsValid": "{{ manual_texts.status_cards_valid|escapejs }}"
-    }
-  }
-  </script>
-  <script type="module" src="{% static 'js/pages/add_flashcard/index.js' %}"></script>
+<div id="save-loading-overlay" class="save-loading-overlay" role="status" aria-live="polite">
+  <div class="save-loading-content">
+    <span class="spinner" aria-hidden="true"></span>
+    <span class="save-loading-text text-sm">{{ manual_texts.saving }}</span>
+  </div>
+</div>
 {% endblock %}
- 
- 
+
+{% block extra_js %}
+<script id="add-flashcard-config" type="application/json">
+{
+  "urls": {
+    "createDeck": "{% url 'create_deck_api' %}",
+    "vstepSuggestions": "{% url 'api_vstep_suggestions' %}",
+    "saveFlashcards": "{% url 'save_flashcards' %}"
+  },
+  "labels": {
+    "generateAiImageBtn": "{{ manual_texts.generate_ai_image_btn|escapejs }}",
+    "createNewDeckTitle": "{{ manual_texts.create_new_deck_title|escapejs }}",
+    "deckNameLabel": "{{ manual_texts.deck_name_label|escapejs }}",
+    "deckNamePlaceholder": "{{ manual_texts.deck_name_placeholder|escapejs }}",
+    "cancel": "{{ manual_texts.cancel|escapejs }}",
+    "deckCreatedSuccess": "{{ manual_texts.deck_created_success|escapejs }}",
+    "unknownError": "{{ manual_texts.unknown_error|escapejs }}",
+    "duplicateWordDetected": "{{ manual_texts.duplicate_word_detected|escapejs }}",
+    "wordAlreadyExists": "{{ manual_texts.word_already_exists|escapejs }}",
+    "useDifferentWord": "{{ manual_texts.use_different_word|escapejs }}",
+    "listen": "{{ manual_texts.listen|escapejs }}",
+    "partOfSpeech": "{{ manual_texts.part_of_speech|escapejs }}",
+    "translating": "{{ manual_texts.translating|escapejs }}",
+    "translationNotAvailable": "{{ manual_texts.translation_not_available|escapejs }}",
+    "translationError": "{{ manual_texts.translation_error|escapejs }}",
+    "cannotDeleteOnlyCard": "{{ manual_texts.cannot_delete_only_card|escapejs }}",
+    "processingWords": "{{ manual_texts.processing_words|escapejs }}",
+    "saving": "{{ manual_texts.saving|escapejs }}",
+    "enterWordsPipe": "{{ manual_texts.enter_words_pipe|escapejs }}",
+    "selectDeckBeforeAdding": "{{ manual_texts.select_deck_before_adding|escapejs }}",
+    "processingWordIndividual": "{{ manual_texts.processing_word_individual|escapejs }}",
+    "processingErrorMessage": "{{ manual_texts.processing_error_message|escapejs }}",
+    "wordsAddedSuccessfully": "{{ manual_texts.words_added_successfully|escapejs }}",
+    "duplicateWordsSkipped": "{{ manual_texts.duplicate_words_skipped|escapejs }}",
+    "wordsWithErrors": "{{ manual_texts.words_with_errors|escapejs }}",
+    "noWordsProcessed": "{{ manual_texts.no_words_processed|escapejs }}",
+    "quickAddResults": "{{ manual_texts.quick_add_results|escapejs }}",
+    "vstepProcessingText": "{{ manual_texts.vstep_processing_text|escapejs }}",
+    "vstepErrorMessage": "{{ manual_texts.vstep_error_message|escapejs }}",
+    "replaceExistingCards": "{{ manual_texts.replace_existing_cards|escapejs }}",
+    "replaceCardsConfirmationHtml": "{{ manual_texts.replace_cards_confirmation_html|escapejs }}",
+    "yesReplaceAll": "{{ manual_texts.yes_replace_all|escapejs }}",
+    "selectDeckBeforeSaving": "{{ manual_texts.select_deck_before_saving|escapejs }}",
+    "duplicateWordsDetected": "{{ manual_texts.duplicate_words_detected|escapejs }}",
+    "duplicateWordsMessageHtml": "{{ manual_texts.duplicate_words_message_html|escapejs }}",
+    "enterAtLeastOneWord": "{{ manual_texts.enter_at_least_one_word|escapejs }}",
+    "wordsAddedToCollection": "{{ manual_texts.words_added_to_collection|escapejs }}",
+    "errorOccurredMessage": "{{ manual_texts.error_occurred_message|escapejs }}",
+    "connectionErrorMessage": "{{ manual_texts.connection_error_message|escapejs }}",
+    "cardCountUnit": "{{ manual_texts.card_count_unit|escapejs }}",
+    "statusCardsReady": "{{ manual_texts.status_cards_ready|escapejs }}",
+    "statusCardsValid": "{{ manual_texts.status_cards_valid|escapejs }}"
+  }
+}
+</script>
+<script type="module" src="{% static 'js/pages/add_flashcard/index.js' %}"></script>
+{% endblock %}

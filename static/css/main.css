@@ -1,3 +1,11 @@
-/* Modular stylesheet entry for main.css */
-@import url('./base/01-reset-and-nav.css');
-@import url('./base/02-components-and-forms.css');
+/* Core Design System entry stylesheet */
+@import url('./base/reset.css');
+@import url('./base/typography.css');
+@import url('./base/layout.css');
+@import url('./components/nav.css');
+@import url('./components/button.css');
+@import url('./components/form.css');
+@import url('./components/surface.css');
+@import url('./components/feedback.css');
+@import url('./components/modal.css');
+@import url('./components/tabs.css');
