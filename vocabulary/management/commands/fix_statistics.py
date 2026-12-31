@@ -1,16 +1,15 @@
 """
 Django management command to fix inflated statistics by recalculating from actual data.
 """
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
-from django.contrib.auth.models import User
-from django.db.models import Sum, Count, Q
+from django.db.models import Sum
 from django.utils import timezone
 from datetime import timedelta
-from vocabulary.models import (
-    StudySession, StudySessionAnswer, DailyStatistics, 
-    WeeklyStatistics, Flashcard
-)
-from vocabulary.statistics_utils import update_daily_statistics, update_weekly_statistics
+from vocabulary.models import StudySession, StudySessionAnswer
+from vocabulary.services.statistics_service import update_daily_statistics, update_weekly_statistics
+
+User = get_user_model()
 
 
 class Command(BaseCommand):
@@ -46,7 +45,7 @@ class Command(BaseCommand):
 
         if username:
             try:
-                users = [User.objects.get(username=username)]
+                users = [User.objects.get(email=username)]
             except User.DoesNotExist:
                 self.stdout.write(
                     self.style.ERROR(f'User "{username}" not found')
@@ -57,7 +56,7 @@ class Command(BaseCommand):
 
         for user in users:
             self.stdout.write(f"\n{'='*60}")
-            self.stdout.write(f"FIXING STATISTICS FOR USER: {user.username}")
+            self.stdout.write(f"FIXING STATISTICS FOR USER: {user.email}")
             self.stdout.write(f"{'='*60}")
             
             self.fix_user_statistics(user, days, dry_run)
@@ -68,7 +67,7 @@ class Command(BaseCommand):
         start_date = end_date - timedelta(days=days-1)
 
         # 1. Fix StudySession data first
-        self.stdout.write(f"\n1. FIXING STUDY SESSIONS:")
+        self.stdout.write("\n1. FIXING STUDY SESSIONS:")
         sessions = StudySession.objects.filter(
             user=user,
             session_start__date__range=[start_date, end_date]
@@ -124,12 +123,12 @@ class Command(BaseCommand):
         self.stdout.write(f"   Fixed {fixed_sessions} sessions")
 
         # 2. End incomplete sessions
-        self.stdout.write(f"\n2. ENDING INCOMPLETE SESSIONS:")
+        self.stdout.write("\n2. ENDING INCOMPLETE SESSIONS:")
         incomplete_sessions = sessions.filter(session_end__isnull=True)
         if incomplete_sessions.exists():
             self.stdout.write(f"   Found {incomplete_sessions.count()} incomplete sessions")
             if not dry_run:
-                from vocabulary.statistics_utils import end_study_session
+                from vocabulary.services.statistics_service import end_study_session
                 for session in incomplete_sessions:
                     end_study_session(session)
                 self.stdout.write(f"   Ended {incomplete_sessions.count()} incomplete sessions")
@@ -137,7 +136,7 @@ class Command(BaseCommand):
             self.stdout.write("   No incomplete sessions found")
 
         # 3. Remove duplicate StudySessionAnswer records
-        self.stdout.write(f"\n3. REMOVING DUPLICATE ANSWERS:")
+        self.stdout.write("\n3. REMOVING DUPLICATE ANSWERS:")
         answers = StudySessionAnswer.objects.filter(
             session__user=user,
             session__session_start__date__range=[start_date, end_date]
@@ -167,7 +166,7 @@ class Command(BaseCommand):
         self.stdout.write(f"   Removed {duplicate_count} duplicate answers")
 
         # 4. Recalculate daily statistics
-        self.stdout.write(f"\n4. RECALCULATING DAILY STATISTICS:")
+        self.stdout.write("\n4. RECALCULATING DAILY STATISTICS:")
         if not dry_run:
             current_date = start_date
             recalculated_days = 0
@@ -181,7 +180,7 @@ class Command(BaseCommand):
             self.stdout.write(f"   Would recalculate {days} days of statistics")
 
         # 5. Recalculate weekly statistics
-        self.stdout.write(f"\n5. RECALCULATING WEEKLY STATISTICS:")
+        self.stdout.write("\n5. RECALCULATING WEEKLY STATISTICS:")
         if not dry_run:
             # Get all unique weeks in the date range
             weeks_to_update = set()
@@ -201,8 +200,8 @@ class Command(BaseCommand):
             self.stdout.write("   Would recalculate weekly statistics")
 
         # 6. Show corrected statistics
-        self.stdout.write(f"\n6. CORRECTED STATISTICS SUMMARY:")
-        from vocabulary.statistics_utils import get_user_statistics_summary
+        self.stdout.write("\n6. CORRECTED STATISTICS SUMMARY:")
+        from vocabulary.services.statistics_service import get_user_statistics_summary
         
         if not dry_run:
             stats = get_user_statistics_summary(user, 30)
@@ -215,7 +214,7 @@ class Command(BaseCommand):
             self.stdout.write("   Statistics would be recalculated after fixes")
 
         # 7. Validation check
-        self.stdout.write(f"\n7. VALIDATION CHECK:")
+        self.stdout.write("\n7. VALIDATION CHECK:")
         sessions_after = StudySession.objects.filter(
             user=user,
             session_start__date__range=[start_date, end_date],

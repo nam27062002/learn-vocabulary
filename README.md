@@ -1,52 +1,46 @@
-# LearnEnglish Vocabulary App
+# Learn Vocabulary (Localhost Django App)
 
-A Django-based vocabulary learning application that helps users build and study English vocabulary through flashcards with spaced repetition.
+A localhost-only Django 5.2 vocabulary & listening-dictation application featuring difficulty-weighted flashcard study, AI-assisted enrichment, YouTube dictation practice, and learning analytics.
 
-## 🚀 Quick Start
+## Quick Start (Windows)
 
-```bash
-# Clone and setup
-git clone <repository-url>
-cd learn-vocabulary
+```powershell
+# 1. Create and activate virtual environment
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 
-# Install and run
+# 2. Install pinned runtime dependencies
 pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
+
+# 3. Configure .env (see CLAUDE.md for variable list)
+
+# 4. Apply database migrations & create cache table
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py createcachetable
+
+# 5. Start the localhost server (or run start_server.bat)
+.\.venv\Scripts\python.exe manage.py runserver 8000
 ```
 
-## 📚 Documentation
+Open `http://127.0.0.1:8000/` in your browser.
 
-Tài liệu chi tiết nằm trong **[docs/](docs/)**. Lưu ý: dự án đã loại bỏ i18n để tránh lỗi build khi bật tiếng Việt; giao diện dùng tiếng Anh mặc định.
+## Features
 
-## 🌟 Features
+- **Flashcard & Deck Management**: Create, edit, organize, search, favorite, and blacklist flashcards with CEFR levels, audio pronunciation, example sentences, and optional local Stable Diffusion AI illustrations.
+- **Difficulty-Weighted Study**: Multiple-choice, typing (with letter-by-letter spelling diff), dictation, and pronunciation recording across Deck, Random (with CEFR filtering), Incorrect Review, and Favorites modes.
+- **YouTube Dictation & AI Quiz**: Segment YouTube transcripts, practice sentence-by-sentence dictation with AI semantic checking, save new words directly to decks, and take generated comprehension quizzes.
+- **Learning Analytics**: Daily/weekly statistics, streaks, and accuracy charts.
+- **Custom Hybrid EN/VI Interface**: Fast session-based EN/VI switching (`USE_I18N = False`).
 
-- **Flashcard Management**: Create, organize, and manage vocabulary flashcards
-- **Deck Organization**: Group flashcards into themed decks
-- **Spaced Repetition**: SM-2 algorithm implementation for optimized learning
-- **Multi-language Support**: English/Vietnamese interface
-- **Study Modes**: Multiple choice, typing, and dictation practice
-- **Random Study**: Study random words from entire vocabulary
-- **User Authentication**: Email-based with Google OAuth
-- **Progress Tracking**: Statistics and learning analytics
+## Tech Stack
 
-## 🛠 Tech Stack
+- **Backend**: Django 5.2, SQLite (`db.sqlite3`), django-allauth (email + Google OAuth)
+- **Frontend**: Vanilla ES Modules, modular CSS + Tailwind CSS (CDN)
+- **External Integrations (behind ports in `core/integrations/`)**: Databricks LLM, Cambridge Dictionary, Free Dictionary API, Datamuse, Google Translate (`deep-translator`), Google TTS, YouTube Transcript API, local Stable Diffusion WebUI
 
-- **Backend**: Django 5.1.7, Python
-- **Database**: SQLite (development), PostgreSQL (production option)
-- **Authentication**: django-allauth with Google OAuth
-- **Frontend**: HTML/CSS/JS, Tailwind CSS
-- **APIs**: Datamuse API, LanguageTool API, Unsplash API
+## Documentation
 
-## 🌐 Deployment
-
-This application is deployed on Render at:
-https://learn-english-app-4o7h.onrender.com/
-
-## 📖 Full Documentation
-
-Xem **[docs/README.md](docs/README.md)** để biết hướng dẫn chi tiết về cài đặt và sử dụng.
-
----
-
-*For detailed documentation, see [docs/](docs/) directory* 
+- [docs/INDEX.md](docs/INDEX.md) — Documentation hub
+- [CLAUDE.md](CLAUDE.md) — Architecture & environment reference
+- [AGENTS.md](AGENTS.md) — Project rules & verification commands
+- [docs/architecture/CONTRIBUTING_ARCH.md](docs/architecture/CONTRIBUTING_ARCH.md) — Where new code goes & extension checklists

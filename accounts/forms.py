@@ -1,5 +1,4 @@
 from allauth.account.forms import LoginForm, SignupForm, ResetPasswordForm
-from django import forms
 from .mixins import TailwindFormMixin
 
 class CustomLoginForm(TailwindFormMixin, LoginForm):

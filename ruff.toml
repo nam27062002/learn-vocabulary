@@ -1,7 +1,17 @@
-# Minimal lint gate for the refactor: real errors only.
-# Tighten (more rules) as separate refactor tiles; never in the same commit as a code change.
+# Incremental lint gate for the refactor.
 target-version = "py314"
 line-length = 120
+exclude = [
+    ".venv",
+    ".git",
+    ".idea",
+    ".opencode",
+    ".superpowers",
+    ".vscode",
+    "staticfiles",
+    "media",
+    "**/migrations/**",
+]
 
 [lint]
-select = ["F821", "E9"]   # undefined names + syntax errors
+select = ["F", "E9", "B"]

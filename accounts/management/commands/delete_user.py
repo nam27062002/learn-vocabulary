@@ -46,7 +46,7 @@ class Command(BaseCommand):
             else:
                 user = User.objects.get(id=options['id'])
 
-            self.stdout.write(f"🔍 Tìm thấy user:")
+            self.stdout.write("🔍 Tìm thấy user:")
             self.stdout.write(f"  - ID: {user.id}")
             self.stdout.write(f"  - Email: {user.email}")
             self.stdout.write(f"  - Ngày tham gia: {user.date_joined}")
@@ -65,11 +65,11 @@ class Command(BaseCommand):
                 self.style.SUCCESS(f'✅ Đã xóa thành công user: {user.email}')
             )
 
-        except User.DoesNotExist:
+        except User.DoesNotExist as exc:
             if options['email']:
-                raise CommandError(f'❌ Không tìm thấy user với email: {options["email"]}')
+                raise CommandError(f'❌ Không tìm thấy user với email: {options["email"]}') from exc
             else:
-                raise CommandError(f'❌ Không tìm thấy user với ID: {options["id"]}')
+                raise CommandError(f'❌ Không tìm thấy user với ID: {options["id"]}') from exc
 
     def list_users(self):
         users = User.objects.all()

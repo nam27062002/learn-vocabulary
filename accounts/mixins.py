@@ -1,4 +1,3 @@
-from django import forms
 
 class TailwindFormMixin:
     """
@@ -20,7 +19,7 @@ class TailwindFormMixin:
         self.apply_styles()
 
     def apply_styles(self):
-        for field_name, field in self.fields.items():
+        for _field_name, field in self.fields.items():
             widget_type = field.widget.__class__.__name__
             
             # Apply base style if it exists for this widget type

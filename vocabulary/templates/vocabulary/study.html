@@ -7,384 +7,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/study.css' %}?v=20260519" />
-<style>
-  #studyArea {
-    position: relative;
-  }
-  .loading-indicator {
-    display: none; /* Hidden by default */
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 100;
-  }
-  .spinner {
-    border: 8px solid #f3f3f3; /* Light grey */
-    border-top: 8px solid #3498db; /* Blue */
-    border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    animation: spin 1s linear infinite;
-  }
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-  .flashcard-container.loading-state {
-    opacity: 0.3;
-    pointer-events: none;
-  }
-
-  /* Edit Card Button Styling */
-  .edit-card-button {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #cbd5e1;
-    padding: 8px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .edit-card-button:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #6a6cff;
-    transform: translateY(-1px);
-  }
-
-  /* Edit Card Modal Styling */
-  .edit-card-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10000;
-    animation: fadeIn 0.3s ease;
-  }
-
-  .edit-modal-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    backdrop-filter: blur(4px);
-    padding: 20px;
-  }
-
-  .edit-modal-content {
-    background: linear-gradient(145deg, #1f2937, #111827);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 600px;
-    max-height: 90vh;
-    overflow-y: auto;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-  }
-
-  .edit-modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 24px 24px 0 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    margin-bottom: 24px;
-    padding-bottom: 16px;
-  }
-
-  .edit-modal-title {
-    color: #f1f5f9;
-    font-size: 1.5rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-  }
-
-  .close-edit-modal {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #cbd5e1;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .close-edit-modal:hover {
-    background: rgba(255, 255, 255, 0.2);
-    color: #f1f5f9;
-    transform: scale(1.05);
-  }
-
-  .edit-modal-body {
-    padding: 0 24px;
-  }
-
-  .edit-card-form {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .form-label {
-    color: #cbd5e1;
-    font-weight: 600;
-    font-size: 0.9rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .form-input {
-    background: rgba(0, 0, 0, 0.3);
-    border: 2px solid rgba(255, 255, 255, 0.1);
-    color: #f1f5f9;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 1rem;
-    transition: all 0.2s ease;
-  }
-
-  .form-input:focus {
-    outline: none;
-    border-color: #6366f1;
-    background: rgba(0, 0, 0, 0.4);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-  }
-
-  .form-input::placeholder {
-    color: #6b7280;
-  }
-
-  .form-select {
-    /* Aggressively remove ALL browser styling */
-    -webkit-appearance: none !important;
-    -moz-appearance: none !important;
-    -ms-appearance: none !important;
-    appearance: none !important;
-
-    /* Reset all background properties */
-    background: #374151 !important;
-    background-image: none !important;
-    background-repeat: no-repeat !important;
-    background-position: right 12px center !important;
-    background-size: 0 !important;
-
-    /* Positioning and spacing */
-    padding-right: 40px !important;
-    cursor: pointer;
-    position: relative;
-
-    /* Border and basic styling */
-    border: 1px solid #4b5563;
-    border-radius: 8px;
-    color: #f1f5f9;
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
-  /* Remove browser-specific arrows with pseudo-selectors */
-  .form-select::-webkit-appearance {
-    -webkit-appearance: none !important;
-  }
-
-  .form-select::-moz-appearance {
-    -moz-appearance: none !important;
-  }
-
-  .form-select::-ms-expand {
-    display: none !important;
-  }
-
-  /* Add custom arrow using ::after pseudo-element */
-  .form-select {
-    background-image: linear-gradient(45deg, transparent 50%, #6b7280 50%),
-                      linear-gradient(135deg, #6b7280 50%, transparent 50%) !important;
-    background-position: calc(100% - 20px) calc(1em + 2px),
-                         calc(100% - 15px) calc(1em + 2px) !important;
-    background-size: 5px 5px, 5px 5px !important;
-    background-repeat: no-repeat !important;
-  }
-
-  .form-select:focus {
-    border-color: #6366f1;
-    background-image: linear-gradient(45deg, transparent 50%, #6366f1 50%),
-                      linear-gradient(135deg, #6366f1 50%, transparent 50%) !important;
-  }
-
-  .form-select option {
-    background: #1f2937;
-    color: #f1f5f9;
-    padding: 8px 12px;
-  }
-
-
-
-  /* Modal Footer */
-  .edit-modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    margin-top: 24px;
-  }
-
-  .cancel-edit-btn,
-  .save-edit-btn {
-    padding: 12px 24px;
-    border-radius: 8px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border: none;
-  }
-
-  .cancel-edit-btn {
-    background: rgba(107, 114, 128, 0.2);
-    color: #9ca3af;
-    border: 1px solid rgba(107, 114, 128, 0.3);
-  }
-
-  .cancel-edit-btn:hover {
-    background: rgba(107, 114, 128, 0.3);
-    color: #d1d5db;
-  }
-
-  .save-edit-btn {
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    color: white;
-    border: 1px solid rgba(99, 102, 241, 0.3);
-  }
-
-  .save-edit-btn:hover {
-    background: linear-gradient(135deg, #5b21b6, #7c3aed);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-  }
-
-  .save-edit-btn:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
-  }
-
-  /* CEFR Level Badge Styles */
-  .card-cefr-level {
-    margin: 0;
-    display: inline-flex;
-    align-items: center;
-  }
-
-  .cefr-level-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.025em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    transition: all 0.2s ease;
-    color: white;
-    cursor: help;
-  }
-
-  .cefr-level-badge:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  }
-
-  /* Responsive Design */
-  @media (max-width: 640px) {
-    .edit-modal-overlay {
-      padding: 10px;
-    }
-
-    .edit-modal-content {
-      max-height: 95vh;
-    }
-
-    .edit-modal-header,
-    .edit-modal-body,
-    .edit-modal-footer {
-      padding-left: 16px;
-      padding-right: 16px;
-    }
-
-    .edit-modal-footer {
-      flex-direction: column;
-    }
-
-    .cancel-edit-btn,
-    .save-edit-btn {
-      width: 100%;
-      justify-content: center;
-    }
-  }
-
-  /* Animation */
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  @keyframes slideInRight {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-
-  @keyframes slideOutRight {
-    from {
-      transform: translateX(0);
-      opacity: 1;
-    }
-    to {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-  }
-</style>
+<link rel="stylesheet" href="{% static 'css/pages/study_inline.css' %}" />
 {% endblock %}
 
 {% block content %}
@@ -868,7 +491,7 @@
         <div id="cardExample" class="card-example" style="display:none;">
           <div class="card-example-header">
             <div class="card-example-label">Example</div>
-            <button onclick="speakText(document.getElementById('cardExampleText').textContent)" title="Play example" class="card-example-audio">🔊</button>
+            <button type="button" id="cardExampleAudioBtn" title="Play example" class="card-example-audio">🔊</button>
           </div>
           <div id="cardExampleText" class="card-example-text"></div>
         </div>
@@ -1082,37 +705,35 @@
 {% endblock %}
 
 {% block extra_js %}
-<script>
-  const STUDY_CFG = {
-    nextUrl: "{% url 'api_next_question' %}",
-    submitUrl: "{% url 'api_submit_answer' %}",
-    csrfToken: document.querySelector('meta[name="csrf-token"]').content,
-    labels: {
-      correct: "{{ manual_texts.correct }}",
-      incorrect: "{{ manual_texts.incorrect }}",
-      check: "{{ manual_texts.check }}",
-      placeholder: "{{ manual_texts.answer_placeholder }}",
-      grade_again: "{{ manual_texts.grade_again }}",
-      grade_hard: "{{ manual_texts.grade_hard }}",
-      grade_good: "{{ manual_texts.grade_good }}",
-      grade_easy: "{{ manual_texts.grade_easy }}",
-
-      no_cards_due: "{{ manual_texts.no_cards_due }}",
-      play_audio: "{{ manual_texts.play_audio }}",
-      listen_and_type: "{{ manual_texts.listen_and_type }}",
-      type_what_you_hear: "{{ manual_texts.type_what_you_hear }}",
-      correct_answer: "{{ manual_texts.correct_answer }}",
-      incorrect_answer: "{{ manual_texts.incorrect_answer }}",
-      replay_audio: "{{ manual_texts.replay_audio }}",
-      english_label: "{{ manual_texts.english_label }}",
-      vietnamese_label: "{{ manual_texts.vietnamese_label }}",
-      part_of_speech: "{{ manual_texts.part_of_speech }}",
-      review_completed_title: "{{ manual_texts.review_completed_title }}",
-      review_completed_message: "{{ manual_texts.review_completed_message }}",
-      continue_studying: "{{ manual_texts.continue_studying }}",
-      favorite_words_count: "{{ manual_texts.favorite_words_count|default:'favorite words' }}",
-    },
-  };
+<script id="study-config" type="application/json">
+{
+  "nextUrl": "{% url 'api_next_question' %}",
+  "submitUrl": "{% url 'api_submit_answer' %}",
+  "labels": {
+    "correct": "{{ manual_texts.correct|escapejs }}",
+    "incorrect": "{{ manual_texts.incorrect|escapejs }}",
+    "check": "{{ manual_texts.check|escapejs }}",
+    "placeholder": "{{ manual_texts.answer_placeholder|escapejs }}",
+    "grade_again": "{{ manual_texts.grade_again|escapejs }}",
+    "grade_hard": "{{ manual_texts.grade_hard|escapejs }}",
+    "grade_good": "{{ manual_texts.grade_good|escapejs }}",
+    "grade_easy": "{{ manual_texts.grade_easy|escapejs }}",
+    "no_cards_due": "{{ manual_texts.no_cards_due|escapejs }}",
+    "play_audio": "{{ manual_texts.play_audio|escapejs }}",
+    "listen_and_type": "{{ manual_texts.listen_and_type|escapejs }}",
+    "type_what_you_hear": "{{ manual_texts.type_what_you_hear|escapejs }}",
+    "correct_answer": "{{ manual_texts.correct_answer|escapejs }}",
+    "incorrect_answer": "{{ manual_texts.incorrect_answer|escapejs }}",
+    "replay_audio": "{{ manual_texts.replay_audio|escapejs }}",
+    "english_label": "{{ manual_texts.english_label|escapejs }}",
+    "vietnamese_label": "{{ manual_texts.vietnamese_label|escapejs }}",
+    "part_of_speech": "{{ manual_texts.part_of_speech|escapejs }}",
+    "review_completed_title": "{{ manual_texts.review_completed_title|escapejs }}",
+    "review_completed_message": "{{ manual_texts.review_completed_message|escapejs }}",
+    "continue_studying": "{{ manual_texts.continue_studying|escapejs }}",
+    "favorite_words_count": "{{ manual_texts.favorite_words_count|default:'favorite words'|escapejs }}"
+  }
+}
 </script>
 
 <!-- Deck Selection Popup Modal -->
@@ -1196,6 +817,6 @@
   </div>
 </div>
 
-<script src="{% static 'js/study.js' %}?v=20260519"></script>
+<script type="module" src="{% static 'js/pages/study/index.js' %}"></script>
 <script src="{% static 'js/ai-examples.js' %}"></script>
 {% endblock %}

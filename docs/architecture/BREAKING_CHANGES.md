@@ -1,0 +1,10 @@
+# Breaking Changes Log
+
+Every intentional change to internal contracts (URL paths/names, JSON payloads, model schema, template context, management commands, or env vars) is recorded here alongside caller updates and data migration notes.
+
+| Tile | Date | Area | Change | Reason | Callers Updated / Migration |
+|---|---|---|---|---|---|
+| T2.2 | 2026-12-31 | URLs | Removed debug routes `/test-statistics/`, `/debug-study/`, `/api/test-update-flashcard/` | Dead throwaway debug views (0 callers; `/debug-study/` was unauthenticated) | None (0 callers); updated `tests/test_url_contracts.py` |
+| T2.3 | 2026-12-31 | URLs / Deps | Removed 12 zero-caller API routes (`api/translate-word-to-vietnamese/`, `api/get-related-image/`, `api/study/next-card/`, `api/study/submit-review/`, `api/statistics/data/`, `api/statistics/word-performance/`, `api/incorrect-words/add/`, `api/incorrect-words/resolve/`, `api/blacklist/count/`, `api/cefr/get-level/`, `api/cefr/update-level/`, `api/dictation/videos/<video_id>/segments/`) and dropped `googletrans` + Unsplash | Proven 0 callers across templates, JS, and tests; `api_word_performance` was broken (`FieldError`); enabled dropping `googletrans` (Gate A M2 approved) | None (0 callers); updated `tests/test_url_contracts.py` |
+| T2.4 | 2026-12-31 | Settings / Auth | Removed broken Facebook OAuth provider, `.trycloudflare.com` tunnel hosts/headers, `ENABLE_DEBUG` flag, and commented Postgres config; fixed `wsgi.py`/`asgi.py` | Localhost-only scope + Facebook config had broken placeholder `'path.to.callable'` (Gate A M3/M4 approved) | Updated `templates/account/login.html`, `templates/socialaccount/login.html`, `vocabulary/views.py`, `wsgi.py`, `asgi.py` |
+| T5.2 | 2026-12-31 | Schema / Models | Removed unused legacy SM-2 columns from `Flashcard`: `ease_factor`, `repetitions`, `interval`, `next_review` (`vocabulary/migrations/0020_remove_legacy_sm2_fields.py`) | Unused since migration `0012` difficulty-based system (Owner authorized + Gate A M1 approved) | Updated `vocabulary/models/flashcard.py`, `vocabulary/admin.py`, `vocabulary/views.py`; verified lossless migration on a full copy of `db.sqlite3` |

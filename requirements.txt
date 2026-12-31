@@ -1,49 +1,19 @@
-python-decouple
-lxml
-psycopg2
-# Core Django dependencies
+# Core Django & Authentication (Google OAuth via socialaccount extra)
 Django==5.2.1
-django-allauth==65.10.0
-asgiref==3.8.1
-sqlparse==0.5.3
+django-allauth[socialaccount]==65.10.0
 
-# Production server
-gunicorn==21.2.0
+# Environment configuration
+python-decouple==3.8
 
-# Static files
-whitenoise==6.6.0
+# ImageField media handling
+pillow==12.2.0
 
-# Translation services
-deep-translator==1.11.4
-googletrans==4.0.2
-
-# Image processing
-Pillow>=11.3.0
-
-# HTTP requests and networking
+# HTTP & HTML scraping (Cambridge Dictionary, external APIs)
 requests==2.32.3
-urllib3==2.4.0
-charset-normalizer==3.4.2
-idna==3.10
+lxml==6.1.0
 
-# Authentication and security
-PyJWT==2.10.1
-cryptography==45.0.5
-cffi==1.17.1
-pycparser==2.22
+# Translation fallback
+deep-translator==1.11.4
 
-# HTML parsing
-beautifulsoup4==4.13.4
-soupsieve==2.7
-
-# Database utilities
-dj-database-url==2.1.0
-
-
-
-# YouTube subtitle extraction
+# YouTube dictation subtitles
 youtube-transcript-api==1.2.4
-
-# Other essential dependencies
-certifi==2025.4.26
-typing_extensions==4.13.2

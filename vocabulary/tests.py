@@ -1,7 +1,6 @@
 from django.test import TestCase, Client
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from django.http import JsonResponse
 from .models import Flashcard, Deck
 import json
 from unittest.mock import patch, MagicMock
@@ -91,7 +90,8 @@ class DuplicateCheckTestCase(TestCase):
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-check-word-exists-url')
-        self.assertContains(response, 'duplicate-warning')
+        self.assertContains(response, 'js/pages/add_flashcard/index.js')
+        self.assertContains(response, 'add-flashcard-config')
 
     def test_user_isolation(self):
         """Test that duplicate checking is isolated per user"""
@@ -100,7 +100,7 @@ class DuplicateCheckTestCase(TestCase):
             email='otheruser@example.com',
             password='testpass123'
         )
-        other_deck = Deck.objects.create(
+        Deck.objects.create(
             user=other_user,
             name='Other Deck'
         )
@@ -145,17 +145,26 @@ class QuickAddWordsTestCase(TestCase):
         self.assertContains(response, 'separated by | (pipe)')
 
     def test_quick_add_javascript_functions(self):
-        """Test that the JavaScript functions for Quick Add are included"""
+        """Test that the external Quick Add JS module is linked and defines its functions"""
+        from pathlib import Path
+
         self.client.login(email='testuser@example.com', password='testpass123')
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'js/pages/add_flashcard/index.js')
 
-        # Check for JavaScript function names
-        self.assertContains(response, 'parseQuickAddInput')
-        self.assertContains(response, 'generateCardsFromWords')
-        self.assertContains(response, 'createNewCardForWord')
-        self.assertContains(response, 'showQuickAddResults')
+        quick_add_js = (
+            Path(__file__).resolve().parent.parent
+            / 'static' / 'js' / 'pages' / 'add_flashcard' / 'quick-add.js'
+        ).read_text(encoding='utf-8')
+        for fn_name in (
+            'parseQuickAddInput',
+            'generateCardsFromWords',
+            'createNewCardForWord',
+            'showQuickAddResults',
+        ):
+            self.assertIn(fn_name, quick_add_js)
 
     def test_quick_add_styling(self):
         """Test that the page links the external Quick Add stylesheet"""
@@ -175,30 +184,40 @@ class QuickAddWordsTestCase(TestCase):
         self.assertNotContains(response, '.quick-add-section {')
 
     def test_quick_add_clearing_functionality(self):
-        """Test that the JavaScript includes card clearing functionality"""
+        """Test that Quick Add card-clearing functions and labels are wired"""
+        from pathlib import Path
+
         self.client.login(email='testuser@example.com', password='testpass123')
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
-
-        # Check for clearing-related function and processing indicator
-        self.assertContains(response, 'clearAllCardsExceptFirst')
-        self.assertContains(response, 'showProcessingIndicator')
         self.assertContains(response, 'Replace Existing Cards?')
         self.assertContains(response, 'clear all current cards')
 
+        quick_add_js = (
+            Path(__file__).resolve().parent.parent
+            / 'static' / 'js' / 'pages' / 'add_flashcard' / 'quick-add.js'
+        ).read_text(encoding='utf-8')
+        self.assertIn('clearAllCardsExceptFirst', quick_add_js)
+        self.assertIn('showProcessingIndicator', quick_add_js)
+
     def test_quick_add_confirmation_dialog(self):
-        """Test that confirmation dialog elements are present"""
+        """Test that confirmation dialog labels and JS hooks are present"""
+        from pathlib import Path
+
         self.client.login(email='testuser@example.com', password='testpass123')
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
-
-        # Check for confirmation dialog strings the current confirm code contains
-        self.assertContains(response, 'Notify.confirm')
-        self.assertContains(response, 'confirmText')
         self.assertContains(response, 'Yes, Replace All')
-        self.assertContains(response, 'hasContent')
+
+        quick_add_js = (
+            Path(__file__).resolve().parent.parent
+            / 'static' / 'js' / 'pages' / 'add_flashcard' / 'quick-add.js'
+        ).read_text(encoding='utf-8')
+        self.assertIn('Notify.confirm', quick_add_js)
+        self.assertIn('confirmText', quick_add_js)
+        self.assertIn('hasContent', quick_add_js)
 
 
 class FlashcardUpdateTestCase(TestCase):
@@ -358,44 +377,36 @@ class FlashcardUpdateTestCase(TestCase):
 
 
 class VSTEPSuggestionsServiceTest(TestCase):
-    @patch('vocabulary.ai_service.requests.post')
-    def test_get_vstep_suggestions_returns_words(self, mock_post):
-        """Test that get_vstep_suggestions returns a list of words from LLM."""
-        mock_response = MagicMock()
-        mock_response.json.return_value = {
-            'choices': [{'message': {'content': '["phenomenon", "substantial", "prevalent"]'}}]
-        }
-        mock_response.raise_for_status = MagicMock()
-        mock_post.return_value = mock_response
+    def _fake_client(self, content=None, error=None):
+        client = MagicMock()
+        if error:
+            client.chat.side_effect = error
+        else:
+            client.chat.return_value = content
+        return client
 
+    def test_get_vstep_suggestions_returns_words(self):
+        """Test that get_vstep_suggestions returns a list of words from LLM."""
         from vocabulary.ai_service import get_vstep_suggestions
-        result = get_vstep_suggestions(['hello', 'world'])
+        fake = self._fake_client('["phenomenon", "substantial", "prevalent"]')
+        result = get_vstep_suggestions(['hello', 'world'], llm_client=fake)
         self.assertIsInstance(result, list)
         self.assertEqual(len(result), 3)
         self.assertIn('phenomenon', result)
 
-    @patch('vocabulary.ai_service.requests.post')
-    def test_get_vstep_suggestions_filters_existing_words(self, mock_post):
+    def test_get_vstep_suggestions_filters_existing_words(self):
         """Test that words already in existing_words are filtered out."""
-        mock_response = MagicMock()
-        mock_response.json.return_value = {
-            'choices': [{'message': {'content': '["hello", "phenomenon", "world"]'}}]
-        }
-        mock_response.raise_for_status = MagicMock()
-        mock_post.return_value = mock_response
-
         from vocabulary.ai_service import get_vstep_suggestions
-        result = get_vstep_suggestions(['hello', 'world'])
+        fake = self._fake_client('["hello", "phenomenon", "world"]')
+        result = get_vstep_suggestions(['hello', 'world'], llm_client=fake)
         self.assertEqual(result, ['phenomenon'])
 
-    @patch('vocabulary.ai_service.requests.post')
-    def test_get_vstep_suggestions_handles_llm_failure(self, mock_post):
+    def test_get_vstep_suggestions_handles_llm_failure(self):
         """Test graceful handling when LLM request fails."""
-        mock_post.side_effect = Exception('Connection refused')
-
         from vocabulary.ai_service import get_vstep_suggestions
-        with self.assertRaises(Exception):
-            get_vstep_suggestions([])
+        fake = self._fake_client(error=RuntimeError('Connection refused'))
+        with self.assertRaises(RuntimeError):
+            get_vstep_suggestions([], llm_client=fake)
 
 
 class VSTEPSuggestionsViewTest(TestCase):
@@ -420,7 +431,7 @@ class VSTEPSuggestionsViewTest(TestCase):
         response = self.client.get(reverse('api_vstep_suggestions'))
         self.assertEqual(response.status_code, 405)
 
-    @patch('vocabulary.views.get_vstep_suggestions')
+    @patch('vocabulary.services.enrichment_service._vstep_suggestions')
     def test_vstep_suggestions_returns_words(self, mock_fn):
         """Successful request returns JSON with words array."""
         mock_fn.return_value = ['phenomenon', 'substantial']
@@ -431,7 +442,7 @@ class VSTEPSuggestionsViewTest(TestCase):
         self.assertTrue(data['success'])
         self.assertEqual(data['words'], ['phenomenon', 'substantial'])
 
-    @patch('vocabulary.views.get_vstep_suggestions')
+    @patch('vocabulary.services.enrichment_service._vstep_suggestions')
     def test_vstep_suggestions_excludes_existing_words(self, mock_fn):
         """The view passes the user's existing words to the service."""
         mock_fn.return_value = ['phenomenon']
@@ -441,7 +452,7 @@ class VSTEPSuggestionsViewTest(TestCase):
         self.assertIn('hello', called_words)
         self.assertIn('world', called_words)
 
-    @patch('vocabulary.views.get_vstep_suggestions')
+    @patch('vocabulary.services.enrichment_service._vstep_suggestions')
     def test_vstep_suggestions_handles_llm_error(self, mock_fn):
         """LLM failure returns error JSON."""
         mock_fn.side_effect = Exception('LLM down')

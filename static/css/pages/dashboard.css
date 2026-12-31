@@ -1,0 +1,132 @@
+.dashboard-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 8px 20px;
+  }
+
+  .welcome-section {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .welcome-section h1 {
+    font-size: 1.8em;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .welcome-section p {
+    color: #b0b0b0;
+    font-size: 0.95em;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: #232345;
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #3a3a5c;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+  }
+
+  .stat-icon {
+    font-size: 1.5em;
+    opacity: 0.8;
+  }
+
+  .stat-content {
+    flex: 1;
+  }
+
+  .stat-number {
+    font-size: 1.6em;
+    font-weight: bold;
+    color: #667eea;
+    line-height: 1;
+  }
+
+  .stat-label {
+    color: #b0b0b0;
+    font-size: 0.85em;
+    margin-top: 4px;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 1em;
+  }
+
+  .action-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  .action-btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+  }
+
+  .action-btn.secondary {
+    background: #232345;
+    color: #b0b0b0;
+    border: 2px solid #3a3a5c;
+  }
+
+  .action-btn.secondary:hover {
+    background: #3a3a5c;
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .btn-icon {
+    font-size: 1.2em;
+  }
+
+  @media (max-width: 768px) {
+    .welcome-section h1 {
+      font-size: 2em;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+      flex-direction: column;
+    }
+
+    .action-btn {
+      justify-content: center;
+    }
+  }

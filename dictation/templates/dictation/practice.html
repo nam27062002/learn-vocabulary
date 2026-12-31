@@ -403,25 +403,25 @@
   </div>
 </div>
 
-<script>
-window.DICTATION_DATA = {
-  videoId: "{{ video.video_id }}",
-  segments: {{ segments_json|safe }},
-  csrfToken: "{{ csrf_token }}",
-  progressUrl: "/api/dictation/progress/{{ video.video_id }}/",
-  checkUrl: "/api/dictation/check-answer/",
-  saveUrl: "/api/dictation/save-attempt/",
-  wordDetailsUrl: "/word-details/",
-  decksUrl: "/api/decks/",
-  saveFlashcardUrl: "/api/save-flashcards/",
-  checkWordUrl: "/api/check-word-exists/",
-  quizGenerateUrl: "/api/dictation/quiz/generate/{{ video.video_id }}/",
-  quizSubmitUrl: "/api/dictation/quiz/submit/",
-};
+<script id="dictation-config" type="application/json">
+{
+  "videoId": "{{ video.video_id|escapejs }}",
+  "segments": {{ segments_json|safe }},
+  "csrfToken": "{{ csrf_token }}",
+  "progressUrl": "/api/dictation/progress/{{ video.video_id }}/",
+  "checkUrl": "/api/dictation/check-answer/",
+  "saveUrl": "/api/dictation/save-attempt/",
+  "wordDetailsUrl": "/word-details/",
+  "decksUrl": "/api/decks/",
+  "saveFlashcardUrl": "/api/save-flashcards/",
+  "checkWordUrl": "/api/check-word-exists/",
+  "quizGenerateUrl": "/api/dictation/quiz/generate/{{ video.video_id }}/",
+  "quizSubmitUrl": "/api/dictation/quiz/submit/"
+}
 </script>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://www.youtube.com/iframe_api" defer></script>
-<script src="{% static 'js/dictation.js' %}" defer></script>
+<script type="module" src="{% static 'js/pages/dictation/index.js' %}"></script>
 {% endblock %}

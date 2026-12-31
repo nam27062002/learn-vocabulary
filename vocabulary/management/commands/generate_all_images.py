@@ -99,7 +99,7 @@ class Command(BaseCommand):
             self.stdout.write(f'\nDry run complete. Would generate {total} image(s). Nothing was changed.')
             return
 
-        from vocabulary.image_service import generate_word_image
+        from vocabulary.services.enrichment_service import generate_word_image
 
         success_count = 0
         fail_count = 0
@@ -129,7 +129,8 @@ class Command(BaseCommand):
             )
 
             try:
-                b64 = generate_word_image(card.word, first_def)
+                res = generate_word_image(card.word, first_def)
+                b64 = res['image_b64'] if res else None
             except Exception as e:
                 b64 = None
                 self.stdout.write(self.style.ERROR(f'  -> unexpected error: {e}'))
@@ -139,11 +140,11 @@ class Command(BaseCommand):
                 filename = f'ai_{card.word.lower().replace(" ", "_")}_{int(time.time() * 1000)}.png'
                 card.image.save(filename, ContentFile(image_bytes), save=True)
                 success_count += 1
-                self.stdout.write(self.style.SUCCESS(f'  -> OK'))
+                self.stdout.write(self.style.SUCCESS('  -> OK'))
             else:
                 fail_count += 1
                 failed_words.append(card.word)
-                self.stdout.write(self.style.ERROR(f'  -> FAILED (no image returned after retries)'))
+                self.stdout.write(self.style.ERROR('  -> FAILED (no image returned after retries)'))
 
         total_elapsed = time.time() - start_time
         self.stdout.write(

@@ -38,47 +38,33 @@ class DictionaryUtils {
     const cambridgeUrl = `${this.CAMBRIDGE_WORD_URL}${encodedWord}`;
     const oxfordUrl = `${this.OXFORD_WORD_URL}${encodedWord}`;
 
-    console.log(`🔍 DictionaryUtils: Looking up word "${word}"`);
-    console.log(`📖 Primary URL (Cambridge): ${cambridgeUrl}`);
-    console.log(`📚 Fallback URL (Oxford): ${oxfordUrl}`);
-
     try {
-      // First attempt: Try Cambridge Dictionary with response time check
-      console.log("⏱️ Testing Cambridge Dictionary response time...");
       const cambridgeAccessible = await this.checkSiteAccessibility(
         cambridgeUrl
       );
 
       if (cambridgeAccessible) {
-        console.log("✅ Cambridge Dictionary is accessible and responsive");
         this.openUrl(cambridgeUrl, newTab);
         return;
       }
 
-      // Cambridge failed or too slow, use Oxford fallback
-      console.log(
-        "⚠️ Cambridge Dictionary is slow/unresponsive, switching to Oxford..."
-      );
       await this.delay(this.RETRY_DELAY_MS);
 
       if (onFallback) {
         onFallback(word, oxfordUrl);
       }
 
-      console.log("📚 Opening Oxford Learner's Dictionary as fallback");
       this.openUrl(oxfordUrl, newTab);
     } catch (error) {
-      console.error("❌ DictionaryUtils: Error in openDictionaryLink:", error);
+      console.error("DictionaryUtils: Error in openDictionaryLink:", error);
 
-      // Last resort: try Oxford anyway
-      console.log("🆘 Last resort: attempting Oxford Dictionary...");
       try {
         this.openUrl(oxfordUrl, newTab);
         if (onFallback) {
           onFallback(word, oxfordUrl);
         }
       } catch (finalError) {
-        console.error("❌ All dictionary attempts failed:", finalError);
+        console.error("DictionaryUtils: All dictionary attempts failed:", finalError);
         if (onError) {
           onError(finalError);
         } else {
@@ -200,9 +186,6 @@ class DictionaryUtils {
       this.openDictionaryLink(word, {
         newTab: true,
         onFallback: (word, fallbackUrl) => {
-          console.log(
-            `DictionaryUtils: Using fallback for ${word}: ${fallbackUrl}`
-          );
           if (onFallback) onFallback(word, fallbackUrl);
         },
         onError: (error) => {

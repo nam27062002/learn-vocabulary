@@ -5,7 +5,7 @@ from .models import Flashcard, Definition, Deck, StudySession, StudySessionAnswe
 class DeckAdmin(admin.ModelAdmin):
     list_display = ['name', 'user', 'created_at', 'flashcard_count']
     list_filter = ['created_at', 'user']
-    search_fields = ['name', 'user__username']
+    search_fields = ['name', 'user__email']
     readonly_fields = ['created_at']
 
     def flashcard_count(self, obj):
@@ -16,13 +16,13 @@ class DeckAdmin(admin.ModelAdmin):
 class FlashcardAdmin(admin.ModelAdmin):
     list_display = [
         'word', 'user', 'deck', 'difficulty_level', 'accuracy_percentage',
-        'total_reviews', 'times_seen_today', 'next_review', 'last_reviewed'
+        'total_reviews', 'times_seen_today', 'last_reviewed'
     ]
     list_filter = [
-        'deck', 'difficulty_score', 'next_review', 'last_reviewed',
+        'deck', 'difficulty_score', 'last_reviewed',
         'times_seen_today', 'created_at'
     ]
-    search_fields = ['word', 'user__username', 'deck__name']
+    search_fields = ['word', 'user__email', 'deck__name']
     readonly_fields = [
         'created_at', 'last_reviewed', 'last_seen_date', 'total_reviews',
         'correct_reviews', 'times_seen_today', 'difficulty_level', 'accuracy_percentage'
@@ -36,15 +36,10 @@ class FlashcardAdmin(admin.ModelAdmin):
             'fields': ('audio_url', 'image', 'related_image_url'),
             'classes': ('collapse',)
         }),
-        ('Spaced Repetition', {
-            'fields': (
-                'ease_factor', 'repetitions', 'interval', 'next_review', 'last_reviewed'
-            )
-        }),
-        ('Enhanced Tracking', {
+        ('Review Tracking', {
             'fields': (
                 'difficulty_score', 'difficulty_level', 'total_reviews', 'correct_reviews',
-                'accuracy_percentage', 'times_seen_today', 'last_seen_date'
+                'accuracy_percentage', 'times_seen_today', 'last_seen_date', 'last_reviewed'
             ),
             'classes': ('collapse',)
         }),
@@ -88,7 +83,7 @@ class StudySessionAdmin(admin.ModelAdmin):
         'total_questions', 'accuracy_percentage', 'duration_formatted'
     ]
     list_filter = ['study_mode', 'session_start', 'user']
-    search_fields = ['user__username']
+    search_fields = ['user__email']
     readonly_fields = ['session_start', 'created_at', 'updated_at', 'accuracy_percentage', 'duration_formatted']
     filter_horizontal = ['decks_studied']
 
@@ -119,7 +114,7 @@ class StudySessionAnswerAdmin(admin.ModelAdmin):
         'question_type', 'answered_at'
     ]
     list_filter = ['is_correct', 'question_type', 'answered_at', 'session__user']
-    search_fields = ['flashcard__word', 'session__user__username']
+    search_fields = ['flashcard__word', 'session__user__email']
     readonly_fields = ['answered_at']
 
 
@@ -130,7 +125,7 @@ class DailyStatisticsAdmin(admin.ModelAdmin):
         'study_time_formatted', 'study_sessions_count', 'is_study_day'
     ]
     list_filter = ['date', 'is_study_day', 'user']
-    search_fields = ['user__username']
+    search_fields = ['user__email']
     readonly_fields = ['created_at', 'updated_at', 'accuracy_percentage', 'study_time_formatted']
 
     fieldsets = (
@@ -162,7 +157,7 @@ class WeeklyStatisticsAdmin(admin.ModelAdmin):
         'study_days_count', 'consistency_percentage'
     ]
     list_filter = ['year', 'week_number', 'weekly_goal_met', 'user']
-    search_fields = ['user__username']
+    search_fields = ['user__email']
     readonly_fields = [
         'created_at', 'updated_at', 'accuracy_percentage',
         'study_time_formatted', 'consistency_percentage'

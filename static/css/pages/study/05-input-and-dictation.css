@@ -1,0 +1,474 @@
+/* Input mode specific layout - override grid for proper centering */
+.options-area:has(.input-row), .options-area.input-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 120px;
+}
+
+/* Dictation mode specific layout - optimized for grade button visibility */
+.options-area.dictation-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+}
+
+/* Audio Hero dictation layout */
+.dictation-hero-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 400px;
+  padding: 8px 0;
+}
+
+.dictation-hero-btn {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15));
+  border: 2px solid rgba(99,102,241,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dictation-hero-btn:hover {
+  transform: scale(1.05);
+  border-color: rgba(99,102,241,0.5);
+}
+
+.dictation-hero-btn:active {
+  transform: scale(0.97);
+}
+
+.hero-icon {
+  font-size: 1.8rem;
+  color: var(--primary-color, #6366f1);
+  z-index: 2;
+  transition: color 0.2s ease;
+}
+
+.hero-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(99,102,241,0.15);
+  pointer-events: none;
+}
+
+.hero-ring-outer {
+  inset: -14px;
+  border-color: rgba(99,102,241,0.08);
+}
+
+/* Pulse animation when playing */
+.dictation-hero-btn.playing .hero-ring {
+  animation: heroPulse 1.2s ease-in-out infinite;
+}
+
+.dictation-hero-btn.playing .hero-ring-outer {
+  animation: heroPulse 1.2s ease-in-out infinite 0.2s;
+}
+
+.dictation-hero-btn.playing {
+  border-color: rgba(99,102,241,0.5);
+  background: linear-gradient(135deg, rgba(99,102,241,0.25), rgba(139,92,246,0.25));
+}
+
+@keyframes heroPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.5; }
+}
+
+.dictation-hero-hint {
+  color: var(--card-text-muted, #6b7280);
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+}
+
+.dictation-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  max-width: 400px;
+}
+
+/* Input row for both dictation and regular input modes */
+.dictation-input-row, .input-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Specific input row styling for regular input mode */
+.input-row {
+  padding: 10px 0;
+  align-items: stretch; /* Ensure both elements have same height */
+}
+
+.dictation-input-row {
+  /* Specific styles for dictation mode */
+  flex-direction: row;
+  gap: 12px;
+}
+
+@media (min-width: 960px) {
+  .study-area.active .flashcard-container.dictation-layout {
+    padding: 16px 20px 14px;
+    gap: 8px;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .card-header {
+    display: none;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout.dictation-feedback-state .card-header {
+    display: block;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .card-metadata-strip {
+    margin-bottom: 0;
+    padding: 8px 12px;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .options-area.dictation-mode {
+    max-width: 640px;
+    min-height: auto;
+    margin: 4px auto 0;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .dictation-hero-container {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-areas:
+      "hero hint"
+      "hero input";
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 8px;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .dictation-hero-btn {
+    grid-area: hero;
+    width: 72px;
+    height: 72px;
+    justify-self: center;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .hero-icon {
+    font-size: 1.35rem;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .hero-ring {
+    inset: -4px;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .hero-ring-outer {
+    inset: -9px;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .dictation-hero-hint {
+    grid-area: hint;
+    margin: 0;
+    font-size: 0.78rem;
+    text-align: left;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .dictation-input-row {
+    grid-area: input;
+    justify-content: flex-start;
+    max-width: none;
+    margin: 0;
+    gap: 8px;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .dictation-mode .type-input {
+    width: min(100%, 360px);
+    min-width: 0;
+    max-width: 360px;
+    text-align: left;
+  }
+
+  .study-area.active .flashcard-container.dictation-layout .dictation-mode .check-btn {
+    min-width: 96px;
+  }
+}
+
+.dictation-mode .type-input {
+  min-width: 250px;
+  max-width: 350px;
+  text-align: center;
+}
+
+.dictation-mode .check-btn {
+  min-width: 100px;
+}
+
+/* Input mode specific styling for consistent sizing and alignment */
+.input-row .type-input {
+  min-width: 250px;
+  max-width: 350px;
+  flex: 1;
+  text-align: center;
+  margin: 0;
+  align-self: center;
+}
+
+.input-row .check-btn {
+  min-width: 100px;
+  flex-shrink: 0;
+  margin: 0;
+  align-self: center;
+  height: fit-content;
+}
+
+/* Replay Audio Button for Dictation Mode */
+.replay-audio-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.replay-audio-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.replay-audio-btn:active {
+  transform: translateY(0);
+}
+
+.replay-audio-btn i {
+  font-size: 1rem;
+}
+
+.option-btn {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  width: 100%;
+  min-width: 180px;
+  max-width: 220px;
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.option-btn:hover {
+  background: var(--primary-color-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.option-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.type-input {
+  padding: 12px 16px;
+  border: 2px solid var(--card-border-color);
+  border-radius: 8px;
+  background: var(--card-background);
+  color: var(--card-text-main);
+  font-size: 1rem;
+  width: 100%;
+  max-width: 300px;
+  transition: all 0.3s ease;
+}
+
+/* Override width for input elements inside input rows */
+.input-row .type-input, .dictation-input-row .type-input {
+  width: auto;
+  flex: 1;
+}
+
+.type-input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(var(--primary-color-rgb), 0.1);
+}
+
+.check-btn {
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+}
+
+/* Remove margin-top for check buttons inside input rows */
+.input-row .check-btn, .dictation-input-row .check-btn {
+  margin-top: 0;
+}
+
+.check-btn:hover {
+  background: var(--primary-color-dark);
+  transform: translateY(-1px);
+}
+
+.feedback-message {
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin: 20px 0;
+  padding: 12px 20px;
+  border-radius: 8px;
+  display: none;
+}
+
+.feedback-message.success {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--success-color);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.feedback-message.error {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--error-color);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.feedback-message.show {
+  display: block;
+}
+
+.retype-prompt {
+  margin: 0;
+  color: var(--card-text-muted);
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+
+
+/* Grade Buttons - Compact layout */
+.grade-buttons {
+  display: none;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+  width: 100%;
+  max-width: 480px;
+}
+
+/* Grade buttons in dictation mode - extra compact */
+.dictation-layout .grade-buttons,
+.flashcard-container:has(.dictation-mode) .grade-buttons {
+  margin-top: 10px;
+  gap: 8px;
+  max-width: 480px;
+}
+
+.grade-buttons.show {
+  display: grid !important;
+}
+
+/* Ensure grade buttons are never accidentally hidden */
+#gradeButtons.grade-buttons.show {
+  display: grid !important;
+  visibility: visible !important;
+}
+
+.grade-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 8px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  color: white;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+.grade-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.grade-btn:active {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.grade-icon {
+  font-size: 1.6rem;
+}
+
+.grade-again {
+  background: var(--gradient-error);
+}
+
+.grade-hard {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.grade-good {
+  background: var(--gradient-success);
+}
+
+.grade-easy {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+/* No Cards Message */
+.no-cards-message {
+  display: none;
+  color: var(--card-text-muted);
+  font-size: 1.2rem;
+  font-style: italic;
+  text-align: center;
+  margin-top: 40px;
+}
+
+.no-cards-message.show {
+  display: block;
+}

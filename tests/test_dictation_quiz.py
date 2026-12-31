@@ -4,7 +4,7 @@ from unittest.mock import patch
 from django.test import TestCase, Client
 from django.contrib.auth import get_user_model
 
-from dictation.quiz_service import _parse_questions
+from dictation.domain.quiz_parser import parse_quiz_questions as _parse_questions
 from dictation.models import DictationVideo, DictationSegment, VideoQuiz, QuizQuestion, UserQuizAttempt
 
 User = get_user_model()
@@ -88,7 +88,7 @@ class GenerateQuizViewTest(TestCase):
             for i in range(1, 11)
         ]
 
-    @patch('dictation.views.generate_quiz_questions')
+    @patch('dictation.services.quiz_service.generate_quiz_questions')
     def test_generate_creates_quiz_and_returns_questions(self, mock_gen):
         mock_gen.return_value = self._make_fake_questions()
         resp = self.client.post(f'/api/dictation/quiz/generate/{self.video.video_id}/')
@@ -98,7 +98,7 @@ class GenerateQuizViewTest(TestCase):
         self.assertNotIn('correct_choice', data['questions'][0])
         self.assertTrue(VideoQuiz.objects.filter(video=self.video).exists())
 
-    @patch('dictation.views.generate_quiz_questions')
+    @patch('dictation.services.quiz_service.generate_quiz_questions')
     def test_second_call_always_generates_fresh_questions(self, mock_gen):
         mock_gen.return_value = self._make_fake_questions()
         self.client.post(f'/api/dictation/quiz/generate/{self.video.video_id}/')
@@ -106,7 +106,7 @@ class GenerateQuizViewTest(TestCase):
         self.assertEqual(mock_gen.call_count, 2)
         self.assertEqual(VideoQuiz.objects.filter(video=self.video).count(), 2)
 
-    @patch('dictation.views.generate_quiz_questions', side_effect=RuntimeError('LM Studio unavailable'))
+    @patch('dictation.services.quiz_service.generate_quiz_questions', side_effect=RuntimeError('LM Studio unavailable'))
     def test_generate_returns_503_on_lm_failure(self, mock_gen):
         resp = self.client.post(f'/api/dictation/quiz/generate/{self.video.video_id}/')
         self.assertEqual(resp.status_code, 503)
