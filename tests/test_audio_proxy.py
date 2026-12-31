@@ -73,6 +73,47 @@ class ApiAudioProxyTest(TestCase):
         self.assertEqual(response.content, b'tts-bytes')
         self.assertEqual(response['Content-Type'], 'audio/mpeg')
 
+    def _run_blocked_cambridge(self, url):
+        """Cambridge returns 403; return (response, list of words sent to TTS)."""
+        spoken = []
+        with patch.object(views.requests, 'get') as mock_get:
+            def side_effect(u, **kwargs):
+                if 'dictionary.cambridge.org' in u:
+                    return FakeResponse(403, b'blocked')
+                if 'translate_tts' in u:
+                    spoken.append(kwargs['params']['q'])
+                    return FakeResponse(200, b'tts-bytes', {'Content-Type': 'audio/mpeg'})
+                raise AssertionError(f'Unexpected URL: {u}')
+
+            mock_get.side_effect = side_effect
+            response = views.api_audio_proxy(self._request(url))
+        return response, spoken
+
+    def test_fallback_uses_flashcard_word_for_opaque_cambridge_filename(self):
+        """Real Cambridge files are IDs like 'ukacces017.mp3', not the word."""
+        from vocabulary.models import Flashcard
+        opaque_url = (
+            'https://dictionary.cambridge.org/media/english/'
+            'uk_pron/u/uka/ukacc/ukacces017.mp3'
+        )
+        Flashcard.objects.create(user=self.user, word='access', audio_url=opaque_url)
+
+        response, spoken = self._run_blocked_cambridge(opaque_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(spoken, ['access'])
+
+    def test_fallback_does_not_speak_opaque_filename_without_flashcard(self):
+        """No flashcard to learn the word from -> fail instead of reading gibberish."""
+        opaque_url = (
+            'https://dictionary.cambridge.org/media/english/'
+            'uk_pron/u/uka/ukacc/ukacces018.mp3'
+        )
+        response, spoken = self._run_blocked_cambridge(opaque_url)
+
+        self.assertEqual(spoken, [])
+        self.assertEqual(response.status_code, 502)
+
     def test_fallback_fails_returns_502(self):
         self._login()
         with patch.object(views.requests, 'get') as mock_get:

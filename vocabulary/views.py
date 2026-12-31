@@ -2063,7 +2063,9 @@ def api_audio_proxy(request):
     if parsed.scheme not in ('http', 'https') or parsed.netloc.lower() not in allowed_hosts:
         return JsonResponse({'success': False, 'error': 'Audio host not allowed'}, status=400)
 
-    cache_key = f"audio_proxy:{audio_url}"
+    # v2: older "audio_proxy:" entries may hold TTS of an opaque filename
+    # (e.g. "ukacces017") that sounds like gibberish.
+    cache_key = f"audio_proxy_v2:{audio_url}"
     cached = cache.get(cache_key)
     if cached:
         content, content_type = cached
@@ -2114,11 +2116,26 @@ def api_audio_proxy(request):
         content, content_type = _fetch_cambridge()
     except requests.RequestException as e:
         logger.warning(f"Audio proxy: Cambridge fetch failed for '{audio_url}': {e}")
-        # Derive the word from the media filename, e.g. "summarize.mp3" or
-        # "nd/word__us_1.mp3" -> "word"
-        filename = unquote(audio_url.rstrip('/').split('/')[-1])
-        word = filename.rsplit('.', 1)[0].split('__')[0]  # summarize / nd-word
-        word = re.sub(r'[^a-zA-Z0-9 -]', '', word).strip()
+        # Best source of the word: the user's own flashcard that uses this URL.
+        # Cambridge filenames are usually opaque IDs ("ukacces017.mp3" = "access"),
+        # so the filename can't be trusted to be the word itself.
+        word = ''
+        card_word = (
+            Flashcard.objects.filter(user=request.user, audio_url=audio_url)
+            .values_list('word', flat=True)
+            .first()
+        )
+        if card_word:
+            word = re.sub(r"[^\w' -]", '', card_word).strip()[:100]
+
+        if not word:
+            # Fallback: some files are named after the word, e.g. "summarize.mp3"
+            # or "nd/word__us_1.mp3". Reject names with digits (opaque IDs) so we
+            # never feed gibberish like "ukacces017" to TTS.
+            filename = unquote(audio_url.rstrip('/').split('/')[-1])
+            candidate = filename.rsplit('.', 1)[0].split('__')[0]
+            if re.fullmatch(r"[A-Za-z][A-Za-z -]*", candidate):
+                word = candidate.strip()
         if not word:
             return JsonResponse({'success': False, 'error': 'Failed to fetch audio'}, status=502)
         try:
