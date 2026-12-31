@@ -1,28 +1,22 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ current_language_code|default:'en' }}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token }}" />
     <title>{% block title %}{{ manual_texts.learn_english }}{% endblock %}</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Design tokens & core styles -->
-    <link rel="stylesheet" type="text/css" href="{% static 'css/tokens.css' %}" />
-    <link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}" />
-    <link rel="stylesheet" type="text/css" href="{% static 'css/notifications.css' %}" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
-
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/notifications.css' %}" />
     {% block extra_css %}{% endblock %}
   </head>
-  <body class="bg-gray-100 dark:bg-gray-900">
-    {% include "partials/_navbar.html" %}
+  <body class="{% block body_class %}{% endblock %}">
+    {% block navbar %}{% include "partials/_navbar.html" %}{% endblock %}
 
-    <main class="py-4">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <main class="{% block main_class %}app-main{% endblock %}">
+      <div class="{% block container_class %}container{% endblock %}">
         {% block content %}{% endblock %}
       </div>
     </main>
@@ -34,5 +28,6 @@
     <script src="{% static 'js/main.js' %}"></script>
 
     {% block extra_js %}{% endblock %}
+    {% block extra_body %}{% endblock %}
   </body>
 </html>

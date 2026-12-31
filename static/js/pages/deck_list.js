@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const suggestionsDropdown = document.getElementById('suggestionsDropdown');
   const modal = document.getElementById('deleteConfirmationModal');
   const deckNameTarget = document.getElementById('deckNameToDelete');
-  const cancelBtn = modal?.querySelector('.btn-cancel');
   const confirmBtn = modal?.querySelector('.btn-delete');
 
   let suggestionTimeout = null;
@@ -30,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function highlightSuggestion(index) {
-    const items = suggestionsDropdown.querySelectorAll('.suggestion-item');
+    const items = suggestionsDropdown?.querySelectorAll('.suggestion-item') || [];
     items.forEach((item) => item.classList.remove('highlighted'));
     if (index >= 0 && index < items.length) {
       items[index].classList.add('highlighted');
@@ -39,7 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function displaySuggestions(list) {
-    if (!list.length) {
+    if (!list.length || !suggestionsDropdown) {
       hideSuggestions();
       return;
     }
@@ -48,15 +47,13 @@ document.addEventListener('DOMContentLoaded', () => {
         (s, idx) => `
           <div class="suggestion-item" data-index="${idx}" data-word="${escapeHtml(s.word)}">
             <div>
-              <div class="suggestion-word">${escapeHtml(s.word)}</div>
-              <div class="suggestion-details">
-                ${s.phonetic ? `<span class="suggestion-phonetic">/${escapeHtml(s.phonetic)}/</span>` : ''}
-                ${s.part_of_speech ? `<span class="suggestion-pos">${escapeHtml(s.part_of_speech)}</span>` : ''}
+              <div class="text-sm text-semibold">${escapeHtml(s.word)}</div>
+              <div class="text-xs text-muted">
+                ${s.phonetic ? `/${escapeHtml(s.phonetic)}/ ` : ''}${s.part_of_speech ? escapeHtml(s.part_of_speech) : ''}
               </div>
-              ${s.definition_preview ? `<div class="suggestion-details">${escapeHtml(s.definition_preview)}${s.definition_preview.length >= 50 ? '...' : ''}</div>` : ''}
             </div>
-            <div class="suggestion-deck">📚 ${escapeHtml(s.deck_name)}</div>
-          </div>`
+            <span class="badge">${escapeHtml(s.deck_name)}</span>
+          </div>`,
       )
       .join('');
     suggestionsDropdown.classList.add('show');
@@ -75,83 +72,78 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await apiFetch(`/api/get-word-suggestions/?partial=${encodeURIComponent(partial)}`);
       if (data.success && data.suggestions.length > 0) displaySuggestions(data.suggestions);
       else hideSuggestions();
-    } catch (_) {
+    } catch {
       hideSuggestions();
     }
   }
 
   function displaySearchResults(data) {
+    if (!searchResults) return;
     if (!data.found) {
-      searchResults.innerHTML = `
-        <div class="search-result-header not-found"><i class="fas fa-search"></i> No Results Found</div>
-        <div class="search-result-content"><div class="deck-result">
-          <p>${escapeHtml(data.message)}</p>
-          <p><small>Try searching for a different word or check your spelling.</small></p>
-        </div></div>`;
+      searchResults.innerHTML = `<p class="text-sm text-muted">${escapeHtml(data.message || 'No matching words found.')}</p>`;
       return;
     }
 
     searchResults.innerHTML = `
-      <div class="search-result-header">
-        <i class="fas fa-check-circle"></i>
-        Found "${escapeHtml(data.search_word)}" in ${data.deck_count} deck${data.deck_count !== 1 ? 's' : ''}
-        (${data.total_matches} match${data.total_matches !== 1 ? 'es' : ''})
+      <div class="cluster cluster--between">
+        <span class="text-sm text-semibold">Found "${escapeHtml(data.search_word)}" in ${data.deck_count} deck${data.deck_count !== 1 ? 's' : ''} (${data.total_matches})</span>
+        <button type="button" class="btn btn--ghost btn--sm" id="clearSearchResultsBtn">Close</button>
       </div>
-      <div class="search-result-content">
+      <div class="stack stack--sm">
         ${data.results
           .map(
             (deck) => `
-            <div class="deck-result">
-              <div class="deck-result-header">
-                <h4 class="deck-name">📚 ${escapeHtml(deck.deck_name)}</h4>
-                ${deck.deck_id ? `<a href="/decks/${deck.deck_id}/" class="edit-deck-btn"><i class="fas fa-edit"></i> Edit Deck</a>` : ''}
+            <div class="list">
+              <div class="list-row">
+                <span class="text-sm text-semibold">${escapeHtml(deck.deck_name)}</span>
+                ${deck.deck_id ? `<a href="/decks/${deck.deck_id}/" class="btn btn--secondary btn--sm">Open deck</a>` : ''}
               </div>
-              <div class="word-matches">
-                ${deck.words
-                  .map(
-                    (w) => `
-                    <div class="word-match ${w.exact_match ? 'exact-match' : ''}">
-                      <div class="word-info">
-                        <div class="word-text ${w.exact_match ? 'exact-match' : ''}">
-                          ${escapeHtml(w.word)} ${w.exact_match ? '<i class="fas fa-star" title="Exact match"></i>' : ''}
-                        </div>
-                        <div class="word-details">
-                          ${w.phonetic ? `<span class="word-phonetic">/${escapeHtml(w.phonetic)}/</span>` : ''}
-                          ${w.part_of_speech ? `<span class="word-pos">${escapeHtml(w.part_of_speech)}</span>` : ''}
-                        </div>
-                        ${w.definition_preview ? `<div class="word-definition">${escapeHtml(w.definition_preview)}${w.definition_preview.length >= 100 ? '...' : ''}</div>` : ''}
-                      </div>
-                    </div>`
-                  )
-                  .join('')}
-              </div>
-            </div>`
+              ${deck.words
+                .map(
+                  (w) => `
+                  <div class="list-row">
+                    <div>
+                      <span class="text-sm text-semibold">${escapeHtml(w.word)}</span>
+                      ${w.phonetic ? `<span class="text-xs text-muted text-mono">/${escapeHtml(w.phonetic)}/</span>` : ''}
+                      ${w.definition_preview ? `<div class="text-xs text-muted">${escapeHtml(w.definition_preview)}</div>` : ''}
+                    </div>
+                    ${w.exact_match ? '<span class="badge badge--accent">Exact</span>' : ''}
+                  </div>`,
+                )
+                .join('')}
+            </div>`,
           )
           .join('')}
       </div>`;
+
+    document.getElementById('clearSearchResultsBtn')?.addEventListener('click', () => {
+      searchResults.classList.add('hidden');
+    });
   }
 
   async function performSearch() {
     const word = searchInput?.value.trim() || '';
     if (!word) {
-      window.Notify?.warning('Please enter a word to search for.');
+      window.Notify?.warning('Enter a word to search.');
       return;
     }
-    searchBtn.disabled = true;
-    searchBtn.innerHTML = '<span class="loading-spinner"></span> Searching...';
-    searchResults.classList.remove('hidden');
-    searchResults.innerHTML = '<div class="search-result-header">Searching...</div>';
+    if (searchBtn) {
+      searchBtn.disabled = true;
+      searchBtn.textContent = 'Searching...';
+    }
+    searchResults?.classList.remove('hidden');
+    if (searchResults) searchResults.innerHTML = '<p class="text-sm text-muted">Searching...</p>';
     try {
       const data = await apiFetch(`/api/search-word-in-decks/?word=${encodeURIComponent(word)}`);
       if (!data.success) throw new Error(data.error || 'Search failed');
       displaySearchResults(data);
     } catch (err) {
-      searchResults.innerHTML = `
-        <div class="search-result-header not-found"><i class="fas fa-exclamation-triangle"></i> Search Error</div>
-        <div class="search-result-content"><div class="deck-result"><p>An error occurred: ${escapeHtml(err.message)}</p></div></div>`;
+      if (searchResults) searchResults.innerHTML = `<p class="text-sm text-danger">${escapeHtml(err.message)}</p>`;
     } finally {
-      searchBtn.disabled = false;
-      searchBtn.innerHTML = '<i class="fas fa-search"></i> Search';
+      if (searchBtn) {
+        searchBtn.disabled = false;
+        searchBtn.textContent = 'Search';
+      }
     }
   }
 
@@ -159,13 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
     deckToDelete = deckId;
     deckElementToRemove = wrapper;
     if (deckNameTarget) deckNameTarget.textContent = deckName;
-    modal?.classList.add('show');
-    document.body.style.overflow = 'hidden';
+    modal?.classList.add('is-open');
   }
 
   function hideDeleteModal() {
-    modal?.classList.remove('show');
-    document.body.style.overflow = '';
+    modal?.classList.remove('is-open');
     deckToDelete = null;
     deckElementToRemove = null;
   }
@@ -174,75 +164,61 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!deckToDelete || !confirmBtn) return;
     const orig = confirmBtn.textContent;
     confirmBtn.disabled = true;
-    confirmBtn.innerHTML = '<span class="loading-spinner"></span> Deleting...';
+    confirmBtn.textContent = 'Deleting...';
     try {
       const data = await apiFetch(`/decks/${deckToDelete}/delete/`, {
         method: 'POST',
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
       });
-      if (!data.success) throw new Error(data.error || 'Failed to delete deck');
+      if (!data.success) throw new Error(data.error || 'Could not delete deck.');
       const targetEl = deckElementToRemove;
       hideDeleteModal();
-      window.Notify?.success(data.message);
-      if (targetEl) {
-        targetEl.style.opacity = '0';
-        targetEl.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => {
-          targetEl.remove();
-          if (document.querySelectorAll('.deck-card-wrapper').length === 0) window.location.reload();
-        }, 250);
-      } else {
-        window.location.reload();
-      }
+      window.Notify?.success(data.message || 'Deck deleted.');
+      targetEl?.remove();
+      if (document.querySelectorAll('.deck-card-wrapper').length === 0) window.location.reload();
     } catch (err) {
-      window.Notify?.error(`Failed to delete deck: ${err.message}`);
+      window.Notify?.error(err.message || 'Could not delete deck.');
     } finally {
       confirmBtn.disabled = false;
       confirmBtn.textContent = orig;
     }
   }
 
-  searchBtn?.addEventListener('click', performSearch);
+  searchInput?.addEventListener('input', (e) => {
+    clearTimeout(suggestionTimeout);
+    suggestionTimeout = setTimeout(() => fetchSuggestions(e.target.value.trim()), 250);
+  });
+
   searchInput?.addEventListener('keydown', (e) => {
-    const visible = suggestionsDropdown?.classList.contains('show');
     const items = suggestionsDropdown?.querySelectorAll('.suggestion-item') || [];
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      if (visible && currentSuggestionIndex >= 0 && items[currentSuggestionIndex]) {
-        selectSuggestion(items[currentSuggestionIndex].dataset.word);
-      } else {
-        performSearch();
-      }
-    } else if (e.key === 'ArrowDown' && visible && items.length) {
+    if (e.key === 'ArrowDown' && items.length) {
       e.preventDefault();
       highlightSuggestion((currentSuggestionIndex + 1) % items.length);
-    } else if (e.key === 'ArrowUp' && visible && items.length) {
+    } else if (e.key === 'ArrowUp' && items.length) {
       e.preventDefault();
-      highlightSuggestion(currentSuggestionIndex <= 0 ? items.length - 1 : currentSuggestionIndex - 1);
+      highlightSuggestion((currentSuggestionIndex - 1 + items.length) % items.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (currentSuggestionIndex >= 0 && items[currentSuggestionIndex]) {
+        selectSuggestion(items[currentSuggestionIndex].dataset.word);
+      } else {
+        hideSuggestions();
+        performSearch();
+      }
     } else if (e.key === 'Escape') {
       hideSuggestions();
     }
   });
 
-  searchInput?.addEventListener('input', () => {
-    const val = searchInput.value.trim();
-    clearTimeout(suggestionTimeout);
-    if (!val) {
-      searchResults?.classList.add('hidden');
-      hideSuggestions();
-      return;
-    }
-    suggestionTimeout = setTimeout(() => fetchSuggestions(val), 300);
+  searchBtn?.addEventListener('click', () => {
+    hideSuggestions();
+    performSearch();
   });
 
   document.addEventListener('click', (e) => {
-    if (searchInput && suggestionsDropdown && !searchInput.contains(e.target) && !suggestionsDropdown.contains(e.target)) {
-      hideSuggestions();
-    }
+    if (!e.target.closest('.deck-search__wrap')) hideSuggestions();
   });
-  suggestionsDropdown?.addEventListener('click', (e) => e.stopPropagation());
 
-  // Delegate delete button clicks (no inline onclick)
   document.querySelectorAll('.delete-deck-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
@@ -251,9 +227,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  cancelBtn?.addEventListener('click', hideDeleteModal);
+  modal?.querySelectorAll('.btn-cancel').forEach((btn) => btn.addEventListener('click', hideDeleteModal));
   confirmBtn?.addEventListener('click', confirmDelete);
-  modal?.addEventListener('click', (e) => {
-    if (e.target === modal) hideDeleteModal();
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('is-open')) hideDeleteModal();
   });
 });

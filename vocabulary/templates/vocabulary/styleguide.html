@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Design System Style Guide{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/styleguide.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="stack stack--lg">
+  {% include "partials/_page_header.html" with title="Design System Style Guide" subtitle="Living visual source of truth (DEBUG only). Light & dark themes follow prefers-color-scheme." %}
+
+  <section class="sg-section">
+    <h2>Color tokens</h2>
+    <div class="sg-swatches">
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--bg"></div><div class="sg-swatch__meta"><code>--color-bg</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--surface"></div><div class="sg-swatch__meta"><code>--color-surface</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--subtle"></div><div class="sg-swatch__meta"><code>--color-surface-subtle</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--border"></div><div class="sg-swatch__meta"><code>--color-border</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--text"></div><div class="sg-swatch__meta"><code>--color-text</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--muted"></div><div class="sg-swatch__meta"><code>--color-text-muted</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--accent"></div><div class="sg-swatch__meta"><code>--color-accent</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--accent-soft"></div><div class="sg-swatch__meta"><code>--color-accent-soft</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--success"></div><div class="sg-swatch__meta"><code>--color-success</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--danger"></div><div class="sg-swatch__meta"><code>--color-danger</code></div></div>
+      <div class="sg-swatch"><div class="sg-swatch__chip sg-chip--warning"></div><div class="sg-swatch__meta"><code>--color-warning</code></div></div>
+    </div>
+  </section>
+
+  <section class="sg-section">
+    <h2>Typography (6 sizes, 2 weights)</h2>
+    <div class="card stack stack--sm">
+      <div class="sg-display-word">resilient <span class="text-sm text-muted text-mono">40px display</span></div>
+      <h1>Heading 1 — 28px semibold</h1>
+      <h2>Heading 2 — 20px semibold</h2>
+      <p class="text-base">Body 16px regular (line-height 1.5) — Logical and consistent; easy to understand.</p>
+      <p class="text-sm text-muted">Secondary 14px muted — 5-day streak · 12 reviewed today</p>
+      <p class="text-xs text-muted">Caption 12px · <kbd class="kbd">Space</kbd> <kbd class="kbd">1</kbd> <kbd class="kbd">Esc</kbd></p>
+    </div>
+  </section>
+
+  <section class="sg-section">
+    <h2>Buttons &amp; icon buttons</h2>
+    <div class="card stack">
+      <div class="cluster">
+        <button type="button" class="btn btn--primary">Study 24 cards</button>
+        <button type="button" class="btn btn--secondary">Options</button>
+        <button type="button" class="btn btn--ghost">Cancel</button>
+        <button type="button" class="btn btn--danger">Delete</button>
+        <button type="button" class="btn btn--danger-solid">Confirm delete</button>
+        <button type="button" class="btn btn--primary" disabled>Disabled</button>
+      </div>
+      <div class="cluster">
+        <button type="button" class="btn btn--secondary btn--sm">Small button</button>
+        <button type="button" class="icon-btn icon-btn--bordered" aria-label="Play audio" title="Play audio">{% include "partials/_icon.html" with name="volume" size=18 %}</button>
+        <button type="button" class="icon-btn icon-btn--active" aria-label="Favorite" title="Favorite">{% include "partials/_icon.html" with name="heart" size=18 %}</button>
+        <button type="button" class="icon-btn icon-btn--danger" aria-label="Delete" title="Delete">{% include "partials/_icon.html" with name="trash" size=18 %}</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section">
+    <h2>Forms &amp; controls</h2>
+    <div class="card grid-2">
+      <div class="field">
+        <label class="field__label" for="sg-word">English word</label>
+        <input class="input" id="sg-word" type="text" placeholder="e.g. pragmatic" />
+        <span class="field__help">Press Enter to auto-fill definitions.</span>
+      </div>
+      <div class="field field--error">
+        <label class="field__label" for="sg-err">Required field</label>
+        <input class="input" id="sg-err" type="text" value="" />
+        <span class="field__error">Enter at least one definition.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="sg-select">Deck</label>
+        <select class="select" id="sg-select">
+          <option>Academic Core B2</option>
+          <option>Daily Phrasal Verbs</option>
+        </select>
+      </div>
+      <div class="stack stack--sm">
+        <label class="check-row"><input type="checkbox" checked /> Remember me</label>
+        <label class="toggle"><span>Sound effects</span><input type="checkbox" checked /></label>
+        <div class="segmented" role="tablist">
+          <button type="button" class="segmented__item segmented__item--active" role="tab" aria-selected="true">Decks</button>
+          <button type="button" class="segmented__item" role="tab" aria-selected="false">Random</button>
+          <button type="button" class="segmented__item" role="tab" aria-selected="false">Review</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section">
+    <h2>Badges, progress, alerts, stats &amp; tabs</h2>
+    <div class="stack">
+      <div class="cluster">
+        <span class="badge">A1</span>
+        <span class="badge">B2</span>
+        <span class="badge">C1</span>
+        <span class="badge badge--accent">Active</span>
+        <span class="badge badge--success">Correct</span>
+        <span class="badge badge--danger">Incorrect</span>
+        <span class="badge badge--warning">Hard</span>
+      </div>
+      <div class="progress"><div class="progress__fill" style="width: 45%"></div></div>
+      <div class="grid-4">
+        <div class="stat"><div class="stat__value">12</div><div class="stat__label">Reviewed today</div></div>
+        <div class="stat"><div class="stat__value">84%</div><div class="stat__label">Accuracy</div></div>
+        <div class="stat"><div class="stat__value">5</div><div class="stat__label">Day streak</div></div>
+        <div class="stat"><div class="stat__value">1.2h</div><div class="stat__label">Study time</div></div>
+      </div>
+      <div class="alert alert--success">{% include "partials/_icon.html" with name="check" size=16 %} <span>Correct · resilient</span></div>
+      <div class="alert alert--danger">{% include "partials/_icon.html" with name="alert" size=16 %} <span>Incorrect · Correct answer: pragmatic</span></div>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab tab--active" role="tab" aria-selected="true">Overview</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Words</button>
+        <button type="button" class="tab" role="tab" aria-selected="false">Sessions</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sg-section">
+    <h2>Table, flashcard surface, modal, toasts &amp; empty state</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Word</th><th>Definition</th><th>Level</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="text-semibold">resilient</td><td>Able to recover quickly from difficult conditions.</td><td><span class="badge">B2</span></td></tr>
+          <tr><td class="text-semibold">pragmatic</td><td>Dealing with things sensibly and realistically.</td><td><span class="badge">C1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="container container--narrow card stack">
+      <div class="cluster cluster--between">
+        <span class="text-sm text-muted">adjective · <span class="badge">B2</span></span>
+        <button type="button" class="icon-btn icon-btn--bordered" aria-label="Play audio" title="Play audio (R)">{% include "partials/_icon.html" with name="volume" size=18 %}</button>
+      </div>
+      <div>
+        <div class="sg-display-word">coherent</div>
+        <div class="text-sm text-muted text-mono">/kəʊˈhɪə.rənt/</div>
+      </div>
+      <p>Logical and consistent; easy to understand.</p>
+      <p class="text-muted">Mạch lạc, chặt chẽ.</p>
+      <div class="sg-grade-row">
+        <button type="button" class="btn btn--secondary"><kbd class="kbd">1</kbd> Again</button>
+        <button type="button" class="btn btn--secondary"><kbd class="kbd">2</kbd> Hard</button>
+        <button type="button" class="btn btn--secondary"><kbd class="kbd">3</kbd> Good</button>
+        <button type="button" class="btn btn--secondary"><kbd class="kbd">4</kbd> Easy</button>
+      </div>
+    </div>
+
+    <div class="cluster">
+      <button type="button" id="sg-open-modal" class="btn btn--secondary">Open modal</button>
+      <button type="button" id="sg-toast-success" class="btn btn--secondary">Success toast</button>
+      <button type="button" id="sg-toast-error" class="btn btn--secondary">Error toast</button>
+      <button type="button" id="sg-toast-warning" class="btn btn--secondary">Warning toast</button>
+    </div>
+
+    {% include "partials/_empty_state.html" with icon="layers" title="No decks yet" message="Create your first deck by adding a vocabulary word." primary_url="/add/" primary_label="Add word" %}
+  </section>
+</div>
+
+<div id="sg-demo-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sg-modal-title">
+  <div class="modal__backdrop" data-sg-close></div>
+  <div class="modal__panel modal__panel--sm">
+    <div class="modal__header">
+      <h3 class="modal__title" id="sg-modal-title">Delete deck?</h3>
+      <button type="button" class="icon-btn" data-sg-close aria-label="Close">{% include "partials/_icon.html" with name="x" size=18 %}</button>
+    </div>
+    <div class="modal__body">
+      <p class="text-sm text-muted">All cards inside this deck will be permanently removed.</p>
+    </div>
+    <div class="modal__footer">
+      <button type="button" class="btn btn--secondary" data-sg-close>Cancel</button>
+      <button type="button" class="btn btn--danger-solid" data-sg-close>Delete</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/pages/styleguide.js' %}"></script>
+{% endblock %}

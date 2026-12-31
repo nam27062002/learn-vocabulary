@@ -1,0 +1,191 @@
+/* Shared styles for Deck List and Deck Detail (scannable word list) */
+
+.deck-search {
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.deck-search__wrap {
+  position: relative;
+  flex: 1;
+}
+
+.suggestions-dropdown {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  display: none;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.suggestions-dropdown.show {
+  display: block;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:hover,
+.suggestion-item.highlighted {
+  background-color: var(--color-surface-subtle);
+}
+
+.deck-card-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 120px;
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+
+.deck-card-box:hover {
+  border-color: var(--color-border-strong);
+}
+
+.deck-card-box__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.deck-card-box__link {
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.deck-card-box__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.deck-card-box__link:hover {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.deck-card-box__delete {
+  position: relative;
+  z-index: 1;
+}
+
+.deck-card-box__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Deck detail scannable word list */
+.word-row__word {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.word-row__thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.word-row__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.deck-rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.deck-rename-form .input {
+  width: auto;
+  min-width: 240px;
+}
+
+/* Floating bulk fetch progress box (bottom-left, token-only) */
+.audio-fetch-progress {
+  position: fixed;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: var(--z-toast);
+  width: 300px;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-overlay);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.audio-fetch-progress .progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: var(--weight-semibold);
+}
+
+.audio-fetch-progress .progress-bar {
+  height: 4px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-border);
+  overflow: hidden;
+}
+
+.audio-fetch-progress .progress-fill {
+  height: 100%;
+  background-color: var(--color-accent-bg);
+}
+
+.audio-fetch-progress .progress-text {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.audio-fetch-progress .close-btn {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: var(--space-1);
+}

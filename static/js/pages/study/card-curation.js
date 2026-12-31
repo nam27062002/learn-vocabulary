@@ -1,140 +1,105 @@
-/* Study card favorite & blacklist button controls */
-import { showStudyToast } from './state.js';
+/* Study card favorite & blacklist menu actions (inline SVG icons, Notify toasts) */
+import { iconSvg } from '../../core/icons.js';
 
 export function createCardCuration({ state, config, onFavoritesChanged }) {
   function updateFavoriteButton(button, isFavorited) {
     const icon = button.querySelector('.favorite-icon');
-    if (icon) icon.textContent = isFavorited ? '❤️' : '🤍';
+    const label = button.querySelector('.favorite-label');
+    if (icon) icon.innerHTML = iconSvg(isFavorited ? 'heart-filled' : 'heart', 16);
+    if (label) label.textContent = isFavorited ? 'Remove favorite' : 'Add to favorites';
     button.classList.toggle('favorited', isFavorited);
-    button.title = isFavorited ? 'Remove from favorites' : 'Add to favorites';
   }
 
   function updateBlacklistButton(button, isBlacklisted) {
     const icon = button.querySelector('.blacklist-icon');
-    if (icon) icon.textContent = isBlacklisted ? '🚫' : '🔘';
+    const label = button.querySelector('.blacklist-label');
+    if (icon) icon.innerHTML = iconSvg('ban', 16);
+    if (label) label.textContent = isBlacklisted ? 'Remove from blacklist' : 'Blacklist word';
     button.classList.toggle('blacklisted', isBlacklisted);
-    button.title = isBlacklisted ? 'Remove from blacklist' : 'Add to blacklist';
   }
 
   function handleFavoriteToggle(event) {
     event.preventDefault();
-    event.stopPropagation();
     const button = event.currentTarget;
     const cardId = button.getAttribute('data-card-id');
     if (!cardId) return;
 
-    const icon = button.querySelector('.favorite-icon');
-    const original = icon.textContent;
-    icon.textContent = '⏳';
     button.disabled = true;
-
     fetch('/api/favorites/toggle/', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': config.csrfToken,
-      },
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': config.csrfToken },
       body: JSON.stringify({ card_id: cardId }),
     })
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
           updateFavoriteButton(button, data.is_favorited);
-          showStudyToast(
-            data.is_favorited ? '❤️ Added to favorites!' : '💔 Removed from favorites',
-            data.is_favorited ? '#10b981' : '#ef4444',
-          );
+          window.Notify?.success(data.is_favorited ? 'Added to favorites.' : 'Removed from favorites.');
+          window.updateFavoritesCount?.();
           if (state.currentStudyMode === 'favorites') onFavoritesChanged?.();
-        } else {
-          icon.textContent = original;
         }
       })
-      .catch(() => { icon.textContent = original; })
       .finally(() => { button.disabled = false; });
   }
 
   function handleBlacklistToggle(event) {
     event.preventDefault();
-    event.stopPropagation();
     const button = event.currentTarget;
     const cardId = button.getAttribute('data-card-id');
     if (!cardId) return;
 
-    const icon = button.querySelector('.blacklist-icon');
-    const original = icon.textContent;
-    icon.textContent = '⏳';
     button.disabled = true;
-
     fetch('/api/blacklist/toggle/', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': config.csrfToken,
-      },
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': config.csrfToken },
       body: JSON.stringify({ card_id: cardId }),
     })
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
           updateBlacklistButton(button, data.is_blacklisted);
-          showStudyToast(
-            data.is_blacklisted ? '⛔ Added to blacklist!' : '✅ Removed from blacklist',
-            data.is_blacklisted ? '#ef4444' : '#10b981',
-          );
+          window.Notify?.success(data.is_blacklisted ? 'Added to blacklist.' : 'Removed from blacklist.');
         } else {
-          icon.textContent = original;
-          window.Notify?.error(`Error toggling blacklist: ${data.error}`);
+          window.Notify?.error(data.error || 'Could not update blacklist.');
         }
       })
-      .catch(() => {
-        icon.textContent = original;
-        window.Notify?.error('Error toggling blacklist');
-      })
+      .catch(() => window.Notify?.error('Could not update blacklist.'))
       .finally(() => { button.disabled = false; });
   }
 
   function resetButtons() {
+    document.getElementById('cardMoreToggle')?.classList.add('hidden');
+    document.getElementById('cardMoreMenu')?.classList.add('hidden');
     const favBtn = document.getElementById('favoriteButton');
     if (favBtn) {
-      favBtn.style.display = 'none';
-      const icon = favBtn.querySelector('.favorite-icon');
-      if (icon) icon.textContent = '🤍';
-      favBtn.classList.remove('favorited');
-      favBtn.title = 'Add to favorites';
+      updateFavoriteButton(favBtn, false);
       favBtn.removeAttribute('data-card-id');
     }
-
     const blBtn = document.getElementById('blacklistButton');
     if (blBtn) {
-      blBtn.style.display = 'none';
-      const icon = blBtn.querySelector('.blacklist-icon');
-      if (icon) icon.textContent = '🔘';
-      blBtn.classList.remove('blacklisted');
-      blBtn.title = 'Add to blacklist';
+      updateBlacklistButton(blBtn, false);
       blBtn.removeAttribute('data-card-id');
     }
   }
 
   function revealForCard(cardId) {
     if (!cardId) return;
+    document.getElementById('cardMoreToggle')?.classList.remove('hidden');
 
     const favBtn = document.getElementById('favoriteButton');
     if (favBtn) {
-      favBtn.style.display = 'flex';
       favBtn.setAttribute('data-card-id', cardId);
-      let cleanFav = favBtn;
-      if (favBtn.parentNode) {
-        cleanFav = favBtn.cloneNode(true);
-        favBtn.parentNode.replaceChild(cleanFav, favBtn);
-      }
-      cleanFav.addEventListener('click', handleFavoriteToggle);
+      const clone = favBtn.cloneNode(true);
+      favBtn.parentNode?.replaceChild(clone, favBtn);
+      clone.addEventListener('click', handleFavoriteToggle);
+      updateFavoriteButton(clone, false);
 
       fetch(`/api/favorites/check/?card_ids[]=${cardId}`, {
         headers: { 'X-CSRFToken': config.csrfToken },
       })
         .then((res) => res.json())
         .then((data) => {
-          if (data.success && data.favorites[cardId] !== undefined) {
+          if (data.success && data.favorites?.[cardId] !== undefined) {
             const btn = document.getElementById('favoriteButton');
             if (btn) updateFavoriteButton(btn, data.favorites[cardId]);
           }
@@ -144,14 +109,11 @@ export function createCardCuration({ state, config, onFavoritesChanged }) {
 
     const blBtn = document.getElementById('blacklistButton');
     if (blBtn) {
-      blBtn.style.display = 'flex';
       blBtn.setAttribute('data-card-id', cardId);
-      let cleanBl = blBtn;
-      if (blBtn.parentNode) {
-        cleanBl = blBtn.cloneNode(true);
-        blBtn.parentNode.replaceChild(cleanBl, blBtn);
-      }
-      cleanBl.addEventListener('click', handleBlacklistToggle);
+      const clone = blBtn.cloneNode(true);
+      blBtn.parentNode?.replaceChild(clone, blBtn);
+      clone.addEventListener('click', handleBlacklistToggle);
+      updateBlacklistButton(clone, false);
 
       fetch(`/api/blacklist/check/?card_ids[]=${cardId}`, {
         headers: { 'X-CSRFToken': config.csrfToken },
@@ -160,7 +122,7 @@ export function createCardCuration({ state, config, onFavoritesChanged }) {
         .then((data) => {
           if (data.success && data.blacklists) {
             const btn = document.getElementById('blacklistButton');
-            if (btn) updateBlacklistButton(btn, data.blacklists[cardId]);
+            if (btn) updateBlacklistButton(btn, Boolean(data.blacklists[cardId]));
           }
         })
         .catch(() => {});

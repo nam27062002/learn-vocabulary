@@ -13,11 +13,14 @@ from vocabulary.services import study_service
 @login_required
 def study_page(request):
     study_service.close_stale_sessions(request.user)
-    decks = Deck.objects.for_user(request.user)
+    decks = Deck.objects.for_user(request.user).with_card_counts()
     total_words = Flashcard.objects.for_user(request.user).count()
     return render(request, 'vocabulary/study.html', {
         'decks': decks,
         'total_words_available': total_words,
+        'initial_mode': request.GET.get('mode', ''),
+        'initial_deck': request.GET.get('deck', ''),
+        'auto_start': request.GET.get('autostart', ''),
     })
 
 

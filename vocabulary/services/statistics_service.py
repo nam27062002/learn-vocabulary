@@ -321,10 +321,31 @@ def get_dashboard_data(user) -> dict[str, Any]:
         for offset in range(7)
     ]
 
+    due_cards = (
+        user_cards.excluding_blacklisted(user)
+        .filter(Q(last_seen_date__isnull=True) | ~Q(last_seen_date=today) | Q(times_seen_today__lt=5))
+        .count()
+    )
+    studied_today = (
+        DailyStatistics.objects.filter(user=user, date=today)
+        .values_list('total_questions_answered', flat=True)
+        .first()
+        or 0
+    )
+    study_dates = set(
+        DailyStatistics.objects.filter(user=user, is_study_day=True).values_list('date', flat=True)
+    )
+    current_streak = calculate_streak(study_dates, today)
+    decks = list(Deck.objects.for_user(user).order_by('name').values('id', 'name'))
+
     return {
         'total_cards': total_cards,
         'recent_cards': recent_cards,
         'latest_cards': latest_cards,
         'daily_stats': daily_stats,
         'progress_percentage': progress_percentage,
+        'due_cards': due_cards,
+        'studied_today': studied_today,
+        'current_streak': current_streak,
+        'decks': decks,
     }

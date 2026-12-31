@@ -1,122 +1,94 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}My Favorites - Learn English{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/pages/favorites.css' %}" />
-{% endblock %}
+{% block title %}{{ manual_texts.my_favorites }} - {{ manual_texts.learn_english }}{% endblock %}
 
 {% block content %}
-<div class="favorites-page"
-     data-label-removing="{{ manual_texts.removing|default:'Removing...' }}"
-     data-label-remove="{{ manual_texts.remove_favorite|default:'Remove' }}"
-     data-label-error="{{ manual_texts.error_removing_favorite|default:'Error removing favorite' }}">
-  <div class="favorites-header">
-    <h1 class="favorites-title">❤️ {{ manual_texts.my_favorites|default:"My Favorites" }}</h1>
-    <p class="favorites-subtitle">{{ manual_texts.favorites_description|default:"Your favorite vocabulary words for focused study" }}</p>
-    
-    <div class="favorites-stats">
-      <div class="stat-item">
-        <span class="stat-number">{{ total_favorites }}</span>
-        <div class="stat-label">{{ manual_texts.favorite_words|default:"Favorite Words" }}</div>
-      </div>
-      <div class="stat-item">
-        <span class="stat-number">{{ favorites.paginator.num_pages }}</span>
-        <div class="stat-label">{{ manual_texts.pages|default:"Pages" }}</div>
-      </div>
+<div class="stack stack--lg favorites-page"
+     data-label-removing="{{ manual_texts.removing }}"
+     data-label-remove="{{ manual_texts.remove_favorite }}"
+     data-label-error="Could not remove favorite">
+
+  <div class="page-header">
+    <div class="page-header__heading">
+      <h1>{{ manual_texts.my_favorites }}</h1>
+      <p class="page-header__subtitle">{{ total_favorites }} {{ manual_texts.favorite_words_count }}</p>
     </div>
+    {% if favorites %}
+    <div class="page-header__actions">
+      <a href="{% url 'study' %}?mode=favorites&amp;autostart=1" class="btn btn--primary">
+        {{ manual_texts.study_favorites }}
+      </a>
+    </div>
+    {% endif %}
   </div>
 
   {% if favorites %}
-    <div class="favorites-grid">
+    <div class="list">
       {% for favorite in favorites %}
-        <div class="favorite-card" data-card-id="{{ favorite.flashcard.id }}">
-          <div class="favorite-word">
-            <a href="https://dictionary.cambridge.org/dictionary/english/{{ favorite.flashcard.word }}" 
-               target="_blank" 
-               class="dictionary-word-link"
-               data-word="{{ favorite.flashcard.word }}">
-              {{ favorite.flashcard.word }}
-            </a>
+      <div class="list-row favorite-card" data-card-id="{{ favorite.flashcard.id }}">
+        <div class="stack stack--sm">
+          <div class="cluster">
+            <a
+              href="https://dictionary.cambridge.org/dictionary/english/{{ favorite.flashcard.word }}"
+              target="_blank"
+              rel="noopener"
+              class="text-base text-semibold dictionary-word-link"
+              data-word="{{ favorite.flashcard.word }}"
+            >{{ favorite.flashcard.word }}</a>
+            {% if favorite.flashcard.phonetic %}
+              <span class="text-xs text-muted text-mono">/{{ favorite.flashcard.phonetic }}/</span>
+            {% endif %}
+            {% if favorite.flashcard.cefr_level %}
+              <span class="badge">{{ favorite.flashcard.cefr_level }}</span>
+            {% endif %}
             {% if favorite.flashcard.audio_url %}
-              <button class="audio-btn" data-audio-url="{{ favorite.flashcard.audio_url }}" title="{{ manual_texts.play_audio|default:'Play Audio' }}">
-                🔊
+              <button
+                type="button"
+                class="icon-btn audio-btn"
+                data-audio-url="{{ favorite.flashcard.audio_url }}"
+                aria-label="Play audio for {{ favorite.flashcard.word }}"
+                title="{{ manual_texts.play_audio }}"
+              >
+                {% include "partials/_icon.html" with name="volume" size=16 %}
               </button>
             {% endif %}
           </div>
-          
-          <div class="flex items-center gap-3 mb-2">
-            {% if favorite.flashcard.phonetic %}
-              <div class="favorite-phonetic">/{{ favorite.flashcard.phonetic }}/</div>
-            {% endif %}
-
-            <!-- CEFR level badge -->
-            {% if favorite.flashcard.cefr_level %}
-            <div class="cefr-level-badge inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold text-white"
-                 style="background-color: {{ favorite.flashcard.cefr_level_info.color }};"
-                 title="CEFR Level: {{ favorite.flashcard.cefr_level_info.description }}">
-              {{ favorite.flashcard.cefr_level }}
+          {% for definition in favorite.flashcard.definitions.all %}
+            <div class="text-sm">
+              <div>{{ definition.english_definition }}</div>
+              <div class="text-muted">{{ definition.vietnamese_definition }}</div>
             </div>
-            {% else %}
-            <div class="cefr-level-badge inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold text-white"
-                 style="background-color: #9E9E9E;"
-                 title="CEFR Level: Not classified">
-              N/A
-            </div>
-            {% endif %}
-          </div>
-          
-          <div class="favorite-definitions">
-            {% for definition in favorite.flashcard.definitions.all %}
-              <div class="definition-item">
-                <div class="definition-english">{{ definition.english_definition }}</div>
-                <div class="definition-vietnamese">{{ definition.vietnamese_definition }}</div>
-              </div>
-            {% endfor %}
-          </div>
-          
-          <div class="favorite-actions">
-            <button class="unfavorite-btn" data-card-id="{{ favorite.flashcard.id }}">
-              💔 {{ manual_texts.remove_favorite|default:"Remove" }}
-            </button>
-            <div class="favorite-date">
-              {{ manual_texts.added|default:"Added" }}: {{ favorite.favorited_at|date:"M d, Y" }}
-            </div>
-          </div>
+          {% endfor %}
         </div>
+
+        <div class="cluster">
+          <span class="text-xs text-muted">{{ favorite.favorited_at|date:"M d, Y" }}</span>
+          <button type="button" class="btn btn--ghost btn--sm unfavorite-btn" data-card-id="{{ favorite.flashcard.id }}">
+            {{ manual_texts.remove_favorite }}
+          </button>
+        </div>
+      </div>
       {% endfor %}
     </div>
 
-    <!-- Pagination -->
     {% if favorites.has_other_pages %}
-      <div class="pagination-container">
-        <div class="pagination">
-          {% if favorites.has_previous %}
-            <a href="?page=1">&laquo; {{ manual_texts.first|default:"First" }}</a>
-            <a href="?page={{ favorites.previous_page_number }}">{{ manual_texts.previous|default:"Previous" }}</a>
-          {% endif %}
-          
-          <span class="current">
-            {{ manual_texts.page|default:"Page" }} {{ favorites.number }} {{ manual_texts.of|default:"of" }} {{ favorites.paginator.num_pages }}
-          </span>
-          
-          {% if favorites.has_next %}
-            <a href="?page={{ favorites.next_page_number }}">{{ manual_texts.next|default:"Next" }}</a>
-            <a href="?page={{ favorites.paginator.num_pages }}">{{ manual_texts.last|default:"Last" }} &raquo;</a>
-          {% endif %}
-        </div>
+    <nav class="pagination" aria-label="Favorites pagination">
+      <span>{{ manual_texts.page }} {{ favorites.number }} / {{ favorites.paginator.num_pages }}</span>
+      <div class="pagination__controls">
+        {% if favorites.has_previous %}
+          <a class="btn btn--secondary btn--sm" href="?page={{ favorites.previous_page_number }}">{{ manual_texts.previous_page }}</a>
+        {% endif %}
+        {% if favorites.has_next %}
+          <a class="btn btn--secondary btn--sm" href="?page={{ favorites.next_page_number }}">{{ manual_texts.next_page }}</a>
+        {% endif %}
       </div>
+    </nav>
     {% endif %}
   {% else %}
-    <div class="no-favorites">
-      <h2>{{ manual_texts.no_favorites_yet|default:"No favorites yet" }}</h2>
-      <p>{{ manual_texts.start_favoriting|default:"Start adding words to your favorites from deck pages or during study sessions!" }}</p>
-      <p>
-        <a href="{% url 'deck_list' %}">{{ manual_texts.browse_decks|default:"Browse your decks" }}</a> {{ manual_texts.or|default:"or" }}
-        <a href="{% url 'study' %}">{{ manual_texts.start_studying|default:"start studying" }}</a>
-      </p>
-    </div>
+    {% url 'study' as study_url %}
+    {% url 'deck_list' as decks_url %}
+    {% include "partials/_empty_state.html" with icon="heart" title=manual_texts.no_favorites_yet message=manual_texts.start_favoriting primary_url=study_url primary_label=manual_texts.start_studying secondary_url=decks_url secondary_label=manual_texts.browse_decks %}
   {% endif %}
 </div>
 {% endblock %}

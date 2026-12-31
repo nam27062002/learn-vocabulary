@@ -21,15 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let cardCount = 1;
   let autoImageEnabled = false;
 
-  const createNewDeckOption = deckSelector?.querySelector('option[value="new_deck"]');
-  if (createNewDeckOption) {
-    createNewDeckOption.style.fontWeight = 'bold';
-    createNewDeckOption.style.color = '#6a6cff';
-    if (!createNewDeckOption.textContent.includes('✨')) {
-      createNewDeckOption.textContent = `✨ ${createNewDeckOption.textContent}`;
-    }
-  }
-
   if (autoImageToggle && autoImageToggleState) {
     autoImageToggle.addEventListener('change', function () {
       autoImageEnabled = this.checked;
@@ -143,6 +134,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (deleteBtn) {
       deleteBtn.addEventListener('click', () => deleteCard(card));
     }
+
+    card.querySelector('.move-up-btn')?.addEventListener('click', () => {
+      const prev = card.previousElementSibling;
+      if (prev) {
+        flashcardContainer.insertBefore(card, prev);
+        updateCardNumbers();
+      }
+    });
+
+    card.querySelector('.move-down-btn')?.addEventListener('click', () => {
+      const next = card.nextElementSibling;
+      if (next) {
+        flashcardContainer.insertBefore(next, card);
+        updateCardNumbers();
+      }
+    });
 
     if (generateImgBtn) {
       if (!generateImgBtn.dataset.defaultLabel) {
@@ -283,12 +290,20 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.flashcard-section').forEach(initializeCard);
   if (addCardBtn) addCardBtn.addEventListener('click', createNewCard);
 
-  if (typeof window.Sortable === 'function') {
-    new window.Sortable(flashcardContainer, {
-      animation: 150,
-      handle: '.drag-handle',
-      onEnd: updateCardNumbers,
-    });
+  // Pre-fill deck and word when arriving from Dashboard Quick Add
+  const urlParams = new URLSearchParams(window.location.search);
+  const presetDeck = urlParams.get('deck');
+  const presetWord = (urlParams.get('word') || '').trim();
+  if (presetDeck && deckSelector) {
+    deckSelector.value = presetDeck;
+  }
+  if (presetWord) {
+    const firstTerm = flashcardContainer.querySelector('.term-input');
+    if (firstTerm) {
+      firstTerm.value = presetWord;
+      firstTerm.dispatchEvent(new Event('input', { bubbles: true }));
+      firstTerm.focus();
+    }
   }
 
   if (saveAllBtn) {

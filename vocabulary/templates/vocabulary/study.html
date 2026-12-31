@@ -1,707 +1,395 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}
-{{ manual_texts.study }} - {{ manual_texts.learn_english }}
-{% endblock %}
+{% block title %}{{ manual_texts.study }} - {{ manual_texts.learn_english }}{% endblock %}
+{% block container_class %}container container--narrow{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/study.css' %}?v=20260519" />
-<link rel="stylesheet" href="{% static 'css/pages/study_inline.css' %}" />
+<link rel="stylesheet" href="{% static 'css/pages/study.css' %}" />
 {% endblock %}
 
 {% block content %}
-<div class="study-page">
-  <div class="study-header">
-    <h1 class="study-title">📖 {{ manual_texts.study }}</h1>
-    <p class="study-subtitle">{{ manual_texts.platform_description }}</p>
-  </div>
+<div class="study-page"
+     data-initial-mode="{{ initial_mode }}"
+     data-initial-deck="{{ initial_deck }}"
+     data-auto-start="{{ auto_start }}">
 
-  <!-- Study Mode Selection -->
-  <div class="study-mode-section">
-    <h2 class="section-title">{{ manual_texts.study_mode }}</h2>
+  <!-- Pre-session setup (kept minimal; also accessible mid-session via Options modal) -->
+  <section id="studySetup" class="study-setup">
+    {% include "partials/_page_header.html" with title=manual_texts.study subtitle="Choose what to study or jump right in." %}
 
-    <!-- Mode Slider Container -->
-    <div class="mode-slider-container">
-      <!-- Navigation Arrows -->
-      <button
-        class="slider-nav slider-nav-prev"
-        id="sliderPrev"
-        aria-label="Previous mode"
-      >
-        <span class="nav-arrow">‹</span>
-      </button>
-
-      <!-- Slider Wrapper -->
-      <div
-        class="mode-slider-wrapper"
-        role="region"
-        aria-label="Study mode selection"
-      >
-        <div class="mode-slider" id="modeSlider" role="tablist">
-          <!-- Deck Study Mode -->
-          <div
-            class="mode-slide active"
-            data-mode="decks"
-            role="tabpanel"
-            aria-label="Deck study mode"
-          >
-            <label class="mode-option">
-              <input
-                type="radio"
-                name="study_mode"
-                value="decks"
-                checked
-                aria-describedby="deck-description"
-              />
-              <div class="mode-card">
-                <div class="mode-icon" aria-hidden="true">📚</div>
-                <div class="mode-content">
-                  <h3>{{ manual_texts.normal_study_by_decks }}</h3>
-                  <p id="deck-description">
-                    {{ manual_texts.deck_study_description }}
-                  </p>
-                </div>
-              </div>
-            </label>
-          </div>
-
-          <!-- Random Study Mode -->
-          <div
-            class="mode-slide"
-            data-mode="random"
-            role="tabpanel"
-            aria-label="Random study mode"
-          >
-            <label class="mode-option">
-              <input
-                type="radio"
-                name="study_mode"
-                value="random"
-                aria-describedby="random-description"
-              />
-              <div class="mode-card">
-                <div class="mode-icon" aria-hidden="true">🎲</div>
-                <div class="mode-content">
-                  <h3>{{ manual_texts.study_random_words }}</h3>
-                  <p id="random-description">
-                    {{ manual_texts.random_study_description }}
-                  </p>
-                </div>
-              </div>
-            </label>
-          </div>
-
-          <!-- Review Mode -->
-          <div
-            class="mode-slide"
-            data-mode="review"
-            role="tabpanel"
-            aria-label="Review incorrect words mode"
-          >
-            <label class="mode-option" id="reviewModeOption">
-              <input
-                type="radio"
-                name="study_mode"
-                value="review"
-                aria-describedby="review-description"
-              />
-              <div class="mode-card">
-                <div class="mode-icon" aria-hidden="true">🔄</div>
-                <div class="mode-content">
-                  <h3>{{ manual_texts.review_incorrect_words }}</h3>
-                  <p id="review-description">
-                    {{ manual_texts.review_study_description }}
-                  </p>
-                  <div
-                    class="review-count"
-                    id="reviewCount"
-                    style="display: none"
-                  >
-                    <span id="reviewCountText"
-                      >0 {{ manual_texts.incorrect_words_count }}</span
-                    >
-                  </div>
-                </div>
-              </div>
-            </label>
-          </div>
-
-          <!-- Favorites Mode -->
-          <div
-            class="mode-slide"
-            data-mode="favorites"
-            role="tabpanel"
-            aria-label="Study favorite words mode"
-          >
-            <label class="mode-option" id="favoritesModeOption">
-              <input
-                type="radio"
-                name="study_mode"
-                value="favorites"
-                aria-describedby="favorites-description"
-              />
-              <div class="mode-card">
-                <div class="mode-icon" aria-hidden="true">❤️</div>
-                <div class="mode-content">
-                  <h3>{{ manual_texts.study_favorites|default:"Study Favorites" }}</h3>
-                  <p id="favorites-description">
-                    {{ manual_texts.favorites_study_description|default:"Study your favorite vocabulary words" }}
-                  </p>
-                  <div
-                    class="favorites-count"
-                    id="favoritesCount"
-                    style="display: none"
-                  >
-                    <span id="favoritesCountText"
-                      >0 {{ manual_texts.favorite_words_count|default:"favorite words" }}</span
-                    >
-                  </div>
-                </div>
-              </div>
-            </label>
-          </div>
+    <div class="card stack">
+      <div class="field">
+        <span class="field__label">{{ manual_texts.study_mode }}</span>
+        <div class="segmented study-setup__modes" role="tablist" aria-label="Study mode">
+          <button type="button" class="segmented__item segmented__item--active" data-mode-tab="decks" role="tab" aria-selected="true">
+            {{ manual_texts.normal_study_by_decks }}
+          </button>
+          <button type="button" class="segmented__item" data-mode-tab="random" role="tab" aria-selected="false">
+            {{ manual_texts.study_random_words }}
+          </button>
+          <button type="button" class="segmented__item" data-mode-tab="review" id="reviewModeTab" role="tab" aria-selected="false">
+            <span>{{ manual_texts.review_incorrect_words }}</span>
+            <span id="reviewCountBadge" class="badge hidden">0</span>
+          </button>
+          <button type="button" class="segmented__item" data-mode-tab="favorites" id="favoritesModeTab" role="tab" aria-selected="false">
+            <span>{{ manual_texts.favorites }}</span>
+            <span id="favoritesCountBadge" class="badge hidden">0</span>
+          </button>
         </div>
       </div>
 
-      <!-- Navigation Arrows -->
-      <button
-        class="slider-nav slider-nav-next"
-        id="sliderNext"
-        aria-label="Next mode"
-      >
-        <span class="nav-arrow">›</span>
+      <!-- Mode panel: Decks -->
+      <div id="deckStudyOptions" class="stack">
+        {% if decks %}
+        <div class="cluster cluster--between">
+          <div class="search-box">
+            <span class="search-box__icon">{% include "partials/_icon.html" with name="search" size=16 %}</span>
+            <input type="text" id="deckSearchInput" class="input" placeholder="{{ manual_texts.search_decks }}" />
+            <button type="button" id="clearDeckSearch" class="icon-btn search-box__clear hidden" aria-label="Clear search">
+              {% include "partials/_icon.html" with name="x" size=14 %}
+            </button>
+          </div>
+        </div>
+        <div class="cluster cluster--between text-xs text-muted">
+          <span><strong id="selectedCount">0</strong> {{ manual_texts.decks_selected }}</span>
+          <div class="cluster">
+            <button type="button" id="selectAllDecks" class="btn btn--ghost btn--sm">{{ manual_texts.select_all }}</button>
+            <button type="button" id="deselectAllDecks" class="btn btn--ghost btn--sm">{{ manual_texts.deselect_all }}</button>
+          </div>
+        </div>
+        <div class="study-deck-list" id="deckGrid">
+          {% for d in decks %}
+          <label class="study-deck-item deck-card" data-deck-name="{{ d.name|lower }}">
+            <span class="study-deck-item__left">
+              <input type="checkbox" name="deck_ids" value="{{ d.id }}" class="deck-checkbox" />
+              <span class="study-deck-item__name deck-name">{{ d.name }}</span>
+            </span>
+            <span class="text-xs text-muted deck-count">{{ d.card_count|default:d.flashcards.count }} {{ manual_texts.words_unit }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <button type="button" id="startBtn" class="btn btn--primary btn--lg btn--block">
+          {{ manual_texts.start_study }}
+        </button>
+        {% else %}
+          {% include "partials/_empty_state.html" with icon="layers" title=manual_texts.no_decks_yet message="Add your first word to create a deck." primary_url="/add/" primary_label=manual_texts.add_word %}
+        {% endif %}
+      </div>
+
+      <!-- Mode panel: Random -->
+      <div id="randomStudyOptions" class="stack hidden">
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="randomWordCount">{{ manual_texts.number_of_words }}</label>
+            <input type="number" id="randomWordCount" class="input" min="1" max="100" value="10" />
+            <span class="field__help">{{ manual_texts.available_words }}: <span id="totalWordsAvailable">{{ total_words_available }}</span></span>
+          </div>
+          <div class="field">
+            <span class="field__label">CEFR level</span>
+            <div class="cluster">
+              <label class="check-row"><input type="radio" name="cefrFilterMode" value="any" checked /> Any level</label>
+              <label class="check-row"><input type="radio" name="cefrFilterMode" value="specific" /> Specific</label>
+            </div>
+          </div>
+        </div>
+        <div id="cefrLevelsGrid" class="cefr-grid hidden">
+          <label class="cefr-chip"><input type="checkbox" name="cefrLevels" value="A1" /> A1</label>
+          <label class="cefr-chip"><input type="checkbox" name="cefrLevels" value="A2" /> A2</label>
+          <label class="cefr-chip"><input type="checkbox" name="cefrLevels" value="B1" /> B1</label>
+          <label class="cefr-chip"><input type="checkbox" name="cefrLevels" value="B2" /> B2</label>
+          <label class="cefr-chip"><input type="checkbox" name="cefrLevels" value="C1" /> C1</label>
+          <label class="cefr-chip"><input type="checkbox" name="cefrLevels" value="C2" /> C2</label>
+        </div>
+        <button type="button" id="startRandomBtn" class="btn btn--primary btn--lg btn--block">
+          {{ manual_texts.start_study }}
+        </button>
+      </div>
+
+      <!-- Mode panel: Review mistakes -->
+      <div id="reviewStudyOptions" class="stack hidden">
+        <p class="text-sm text-muted">{{ manual_texts.review_mode_description }}</p>
+        <div id="reviewDetails" class="cluster text-sm text-muted hidden">
+          <span class="badge">{{ manual_texts.multiple_choice }}: <span id="mcCount">0</span></span>
+          <span class="badge">{{ manual_texts.input_mode }}: <span id="typeCount">0</span></span>
+          <span class="badge">{{ manual_texts.dictation_mode }}: <span id="dictationCount">0</span></span>
+        </div>
+        <button type="button" id="startReviewBtn" class="btn btn--primary btn--lg btn--block" disabled>
+          {{ manual_texts.start_review }}
+        </button>
+      </div>
+
+      <!-- Mode panel: Favorites -->
+      <div id="favoritesStudyOptions" class="stack hidden">
+        <p class="text-sm text-muted">{{ manual_texts.favorites_study_description }}</p>
+        <p id="favoritesDetails" class="text-sm hidden">
+          <strong id="favoritesDetailCount">0</strong> {{ manual_texts.favorite_words_count }}
+        </p>
+        <button type="button" id="startFavoritesBtn" class="btn btn--primary btn--lg btn--block" disabled>
+          {{ manual_texts.study_favorites }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Active distraction-free study area -->
+  <section id="studyArea" class="study-session" aria-label="Study session">
+    <div class="study-topbar">
+      <button type="button" id="backBtn" class="btn btn--ghost btn--sm">
+        {% include "partials/_icon.html" with name="arrow-left" size=16 %}
+        <span>{{ manual_texts.exit }}</span>
+        <kbd class="kbd">Esc</kbd>
+      </button>
+      <span id="progressText" class="study-topbar__progress">0 / 0</span>
+      <button type="button" id="openOptionsBtn" class="btn btn--secondary btn--sm">
+        {% include "partials/_icon.html" with name="sliders" size=14 %}
+        <span>{{ manual_texts.options }}</span>
       </button>
     </div>
 
-    <!-- Slider Indicators -->
-    <div class="slider-indicators">
-      <button
-        class="indicator active"
-        data-slide="0"
-        aria-label="Deck study mode"
-      ></button>
-      <button
-        class="indicator"
-        data-slide="1"
-        aria-label="Random study mode"
-      ></button>
-      <button
-        class="indicator"
-        data-slide="2"
-        aria-label="Review mode"
-      ></button>
-      <button
-        class="indicator"
-        data-slide="3"
-        aria-label="Favorites study mode"
-      ></button>
-    </div>
-  </div>
-
-  <!-- Deck Study Options -->
-  <div id="deckStudyOptions" class="study-options-section">
-    <h3 class="options-title">{{ manual_texts.select_decks }}</h3>
-
-    <!-- Deck selector button -->
-    <div class="deck-selector-button-container">
-      <button type="button" id="openDeckSelector" class="deck-selector-button">
-        <i class="fas fa-layer-group deck-icon"></i>
-        <div class="button-content">
-          <span class="button-label">{{ manual_texts.select_decks }}</span>
-          <span id="selectedDecksPreview" class="selected-preview">{{ manual_texts.no_decks_selected }}</span>
-        </div>
-        <i class="fas fa-chevron-right button-arrow"></i>
-      </button>
+    <div id="progressContainer" class="progress" aria-label="Session progress">
+      <div id="progressBarFill" class="progress__fill" style="width: 0%"></div>
     </div>
 
-    <button id="startBtn" class="start-button">
-      <span class="button-icon">🚀</span>
-      {{ manual_texts.start_study }}
-    </button>
-  </div>
-
-  <!-- Random Study Options -->
-  <div id="randomStudyOptions" class="study-options-section hidden">
-    <div class="random-options">
-      <!-- Row: word count + available words inline -->
-      <div class="random-top-row">
-        <div class="word-count-input">
-          <label for="randomWordCount">{{ manual_texts.number_of_words }}</label>
-          <input
-            type="number"
-            id="randomWordCount"
-            min="1"
-            max="100"
-            value="10"
-          />
-        </div>
-        <div class="available-words-info">
-          <span class="info-label">{{ manual_texts.available_words }}:</span>
-          <span id="totalWordsAvailable" class="info-value">{{ total_words_available }}</span>
-        </div>
-      </div>
-
-      <!-- CEFR Level Filter -->
-      <div class="cefr-filter-section">
-        <div class="cefr-filter-header">
-          <label class="filter-label">{{ manual_texts.cefr_level_filter|default:'CEFR Level Filter' }}</label>
-          <div class="filter-mode-toggle">
-            <label class="toggle-option">
-              <input type="radio" name="cefrFilterMode" value="any" checked>
-              <span class="toggle-text">{{ manual_texts.any_level|default:'Any Level' }}</span>
-            </label>
-            <label class="toggle-option">
-              <input type="radio" name="cefrFilterMode" value="specific">
-              <span class="toggle-text">{{ manual_texts.specific_levels|default:'Specific Levels' }}</span>
-            </label>
-          </div>
-        </div>
-        <div class="cefr-filter-options">
-          
-          <div class="cefr-levels-grid" id="cefrLevelsGrid" style="display: none;">
-            <label class="cefr-level-option">
-              <input type="checkbox" name="cefrLevels" value="A1">
-              <span class="cefr-badge cefr-a1">A1</span>
-              <span class="level-description">{{ manual_texts.cefr_a1_desc|default:'Beginner' }}</span>
-            </label>
-            
-            <label class="cefr-level-option">
-              <input type="checkbox" name="cefrLevels" value="A2">
-              <span class="cefr-badge cefr-a2">A2</span>
-              <span class="level-description">{{ manual_texts.cefr_a2_desc|default:'Elementary' }}</span>
-            </label>
-            
-            <label class="cefr-level-option">
-              <input type="checkbox" name="cefrLevels" value="B1">
-              <span class="cefr-badge cefr-b1">B1</span>
-              <span class="level-description">{{ manual_texts.cefr_b1_desc|default:'Intermediate' }}</span>
-            </label>
-            
-            <label class="cefr-level-option">
-              <input type="checkbox" name="cefrLevels" value="B2">
-              <span class="cefr-badge cefr-b2">B2</span>
-              <span class="level-description">{{ manual_texts.cefr_b2_desc|default:'Upper Intermediate' }}</span>
-            </label>
-            
-            <label class="cefr-level-option">
-              <input type="checkbox" name="cefrLevels" value="C1">
-              <span class="cefr-badge cefr-c1">C1</span>
-              <span class="level-description">{{ manual_texts.cefr_c1_desc|default:'Advanced' }}</span>
-            </label>
-            
-            <label class="cefr-level-option">
-              <input type="checkbox" name="cefrLevels" value="C2">
-              <span class="cefr-badge cefr-c2">C2</span>
-              <span class="level-description">{{ manual_texts.cefr_c2_desc|default:'Proficiency' }}</span>
-            </label>
-          </div>
-          
-          <div class="cefr-quick-filters" id="cefrQuickFilters" style="display: none;">
-            <button type="button" class="quick-filter-btn" data-levels="A1,A2">
-              {{ manual_texts.beginner_levels|default:'Beginner (A1-A2)' }}
-            </button>
-            <button type="button" class="quick-filter-btn" data-levels="B1,B2">
-              {{ manual_texts.intermediate_levels|default:'Intermediate (B1-B2)' }}
-            </button>
-            <button type="button" class="quick-filter-btn" data-levels="C1,C2">
-              {{ manual_texts.advanced_levels|default:'Advanced (C1-C2)' }}
-            </button>
-            <button type="button" class="quick-filter-btn" data-levels="all">
-              {{ manual_texts.select_all|default:'Select All' }}
-            </button>
-            <button type="button" class="quick-filter-btn clear-all" data-levels="">
-              {{ manual_texts.clear_all|default:'Clear All' }}
-            </button>
-          </div>
-        </div>
-      </div>
-
+    <div id="loadingIndicator" class="study-loading" aria-live="polite">
+      <span class="spinner" aria-label="Loading card"></span>
     </div>
 
-    <button id="startRandomBtn" class="start-button">
-      <span class="button-icon">🎲</span>
-      {{ manual_texts.start_study }}
-    </button>
-  </div>
-
-  <!-- Review Study Options -->
-  <div id="reviewStudyOptions" class="study-options-section hidden">
-    <h3 class="options-title">{{ manual_texts.review_incorrect_words }}</h3>
-
-    <div class="review-options">
-      <div class="review-info">
-        <div class="review-description">
-          <p>{{ manual_texts.review_mode_description }}</p>
-          <div class="review-details" id="reviewDetails" style="display: none">
-            <div class="review-breakdown">
-              <div class="breakdown-item">
-                <span class="breakdown-label"
-                  >{{ manual_texts.multiple_choice }}:</span
-                >
-                <span class="breakdown-count" id="mcCount">0</span>
-              </div>
-              <div class="breakdown-item">
-                <span class="breakdown-label"
-                  >{{ manual_texts.input_mode }}:</span
-                >
-                <span class="breakdown-count" id="typeCount">0</span>
-              </div>
-              <div class="breakdown-item">
-                <span class="breakdown-label"
-                  >{{ manual_texts.dictation_mode }}:</span
-                >
-                <span class="breakdown-count" id="dictationCount">0</span>
-              </div>
+    <article id="cardBox" class="study-card">
+      <div id="cardMetadataStrip" class="study-card__top">
+        <div class="study-card__meta">
+          <span id="cardPartOfSpeech"></span>
+          <span id="cardCefrLevel" class="badge hidden"></span>
+        </div>
+        <div class="study-card__actions">
+          <button type="button" id="audioButton" class="icon-btn icon-btn--bordered hidden" aria-label="Play audio" title="Play audio (R)">
+            {% include "partials/_icon.html" with name="volume" size=18 %}
+          </button>
+          <div class="nav__dropdown">
+            <button type="button" id="cardMoreToggle" class="icon-btn hidden" aria-label="Card actions" title="More actions" aria-expanded="false">
+              {% include "partials/_icon.html" with name="more" size=18 %}
+            </button>
+            <div id="cardMoreMenu" class="nav__menu hidden" role="menu">
+              <button type="button" id="favoriteButton" class="nav__menu-item" role="menuitem">
+                <span class="nav__menu-item-left">
+                  <span class="favorite-icon"></span>
+                  <span class="favorite-label">Add to favorites</span>
+                </span>
+              </button>
+              <button type="button" id="blacklistButton" class="nav__menu-item" role="menuitem">
+                <span class="nav__menu-item-left">
+                  <span class="blacklist-icon"></span>
+                  <span class="blacklist-label">Blacklist word</span>
+                </span>
+              </button>
+              <button type="button" id="editCardButton" class="nav__menu-item" role="menuitem">
+                <span class="nav__menu-item-left">
+                  {% include "partials/_icon.html" with name="edit" size=16 %}
+                  <span>{{ manual_texts.edit_card }}</span>
+                </span>
+              </button>
+              <button type="button" id="recordButton" class="nav__menu-item" role="menuitem">
+                <span class="nav__menu-item-left">
+                  <span id="recordIcon">{% include "partials/_icon.html" with name="mic" size=16 %}</span>
+                  <span id="recordLabel">Practice pronunciation</span>
+                </span>
+              </button>
+              <button type="button" id="playRecordingButton" class="nav__menu-item hidden" role="menuitem">
+                <span class="nav__menu-item-left">
+                  {% include "partials/_icon.html" with name="play" size=16 %}
+                  <span>Play recording</span>
+                </span>
+              </button>
+              <button type="button" id="aiExamplesButton" class="nav__menu-item" role="menuitem">
+                <span class="nav__menu-item-left">
+                  {% include "partials/_icon.html" with name="sparkles" size=16 %}
+                  <span>Context examples</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <button id="startReviewBtn" class="start-button" disabled>
-      <span class="button-icon">🔄</span>
-      {{ manual_texts.start_review }}
-    </button>
-  </div>
+      <!-- ARIA live region for brief verdict -->
+      <div id="feedbackMsg" class="alert study-feedback" role="status" aria-live="polite"></div>
 
-  <!-- Favorites Study Options -->
-  <div id="favoritesStudyOptions" class="study-options-section hidden">
-    <div class="review-options">
-      <div class="review-info">
-        <div class="review-description">
-          <p>{{ manual_texts.favorites_study_description|default:"Study your favorite vocabulary words" }}</p>
-          <div class="review-details" id="favoritesDetails" style="display: none">
-            <div class="review-breakdown">
-              <div class="breakdown-item">
-                <span class="breakdown-label">{{ manual_texts.favorite_words_count|default:"Favorite words" }}:</span>
-                <span class="breakdown-count" id="favoritesDetailCount">0</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <button id="startFavoritesBtn" class="start-button" disabled>
-      <span class="button-icon">❤️</span>
-      {{ manual_texts.start_study }}
-    </button>
-  </div>
-
-  <div id="studyArea" class="study-area">
-    <div id="loadingIndicator" class="loading-indicator">
-        <div class="spinner"></div>
-    </div>
-    <div class="study-top-panel">
-      <div class="study-header-bar">
-        <button id="backBtn" class="back-button">
-          <i class="fas fa-arrow-left"></i>
-          {{ manual_texts.back_to_selection }}
-        </button>
-        <div id="timerDisplay" class="timer-display">
-          <i class="fas fa-clock"></i>
-          <span id="timerText">00:00</span>
-        </div>
-        <div id="statsInfo" class="stats-display">
-          {{ manual_texts.correct }}: 0 | {{ manual_texts.incorrect }}: 0
+      <div class="cluster cluster--md">
+        <img id="cardImage" src="" alt="" class="study-card__thumb hidden" />
+        <div class="study-word-block">
+          <h2 id="cardWord" class="study-word"></h2>
+          <p id="cardPhonetic" class="study-phonetic hidden"></p>
         </div>
       </div>
 
-      <!-- Progress Bar -->
-      <div id="progressContainer" class="progress-container" style="display: none;">
-        <div class="progress-meta-row">
-          <div class="progress-info">
-            <span id="progressText" class="progress-text">{{ manual_texts.progress|default:'Progress' }}: 0/0</span>
-            <span id="progressPercentage" class="progress-percentage">0%</span>
-          </div>
-          <div class="audio-settings">
-            <label class="audio-toggle">
-              <input type="checkbox" id="audioToggle" checked />
-              <span class="toggle-slider"></span>
-              <span class="toggle-label">
-                <i class="fas fa-volume-up"></i>
-                {{ manual_texts.sound_feedback }}
-              </span>
-            </label>
-            <label class="audio-toggle">
-              <input type="checkbox" id="skipFeedbackToggle" checked />
-              <span class="toggle-slider"></span>
-              <span class="toggle-label">
-                <i class="fas fa-forward"></i>
-                {{ manual_texts.skip_feedback|default:"Skip Feedback" }}
-              </span>
-            </label>
-          </div>
-        </div>
-        <div class="progress-bar-wrapper">
-          <div class="progress-bar">
-            <div id="progressBarFill" class="progress-bar-fill"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div id="cardBox" class="flashcard-container">
-      <div class="card-metadata-strip" id="cardMetadataStrip">
-        <img id="cardImage" src="" alt="image" class="card-image-thumb" />
-        <div class="metadata-info">
-          <span id="cardPartOfSpeech" class="metadata-pos"></span>
-          <span class="metadata-separator">·</span>
-          <div id="cardCefrLevel" class="card-cefr-level" style="display: none;"></div>
-        </div>
-        <div class="metadata-actions">
-          <button id="audioButton" class="audio-button" style="display: none">
-            <i class="fas fa-volume-up"></i>
-          </button>
-          <div class="recording-controls" style="display: none;">
-            <button id="recordButton" class="record-button" title="{{ manual_texts.record_pronunciation|default:'Record your pronunciation' }}">
-              <i class="fas fa-microphone" id="recordIcon"></i>
-            </button>
-            <button id="playRecordingButton" class="play-recording-button" style="display: none;" title="{{ manual_texts.play_your_audio|default:'Play your audio' }}">
-              <i class="fas fa-play"></i>
-            </button>
-          </div>
-          <button id="favoriteButton" class="favorite-button" style="display: none" title="{{ manual_texts.toggle_favorite|default:'Toggle favorite' }}">
-            <span class="favorite-icon">🤍</span>
-          </button>
-          <button id="blacklistButton" class="blacklist-button" style="display: none" title="{{ manual_texts.toggle_blacklist|default:'Toggle blacklist' }}">
-            <span class="blacklist-icon">🔘</span>
-          </button>
-          <button id="editCardButton" class="edit-card-button" style="display: none" title="{{ manual_texts.edit_card|default:'Edit card' }}">
-            <i class="fas fa-edit"></i>
-          </button>
-          <button id="aiExamplesButton" class="edit-card-button" style="display: none" title="See word in context">
-            <i class="fas fa-lightbulb"></i>
-          </button>
-        </div>
-      </div>
-
-      <div class="card-header">
-        <div class="word-section">
-          <h2 id="cardWord" class="card-word"></h2>
-        </div>
-        <p id="cardPhonetic" class="card-phonetic"></p>
-      </div>
-
-      <div id="answerSection" class="answer-section">
-        <div id="cardDefs" class="card-definitions"></div>
-        <div id="optionsArea" class="options-area"></div>
-        <div id="feedbackMsg" class="feedback-message"></div>
-        <div id="detailedFeedbackArea" class="detailed-feedback-area" style="display: none;"></div>
-        <div id="cardExample" class="card-example" style="display:none;">
-          <div class="card-example-header">
-            <div class="card-example-label">Example</div>
-            <button type="button" id="cardExampleAudioBtn" title="Play example" class="card-example-audio">🔊</button>
-          </div>
-          <div id="cardExampleText" class="card-example-text"></div>
-        </div>
-      </div>
-
-      <div id="gradeButtons" class="grade-buttons">
-        <button class="grade-btn grade-again" data-grade="0">
-          <span class="grade-icon">😰</span>
-          {{ manual_texts.grade_again }}
-        </button>
-        <button class="grade-btn grade-hard" data-grade="1">
-          <span class="grade-icon">😅</span>
-          {{ manual_texts.grade_hard }}
-        </button>
-        <button class="grade-btn grade-good" data-grade="2">
-          <span class="grade-icon">😊</span>
-          {{ manual_texts.grade_good }}
-        </button>
-        <button class="grade-btn grade-easy" data-grade="3">
-          <span class="grade-icon">😎</span>
-          {{ manual_texts.grade_easy }}
-        </button>
-      </div>
-
-      <p id="noCardMsg" class="no-cards-message">
-        {{ manual_texts.no_cards_due }}
-      </p>
-    </div>
-
-    <!-- AI Examples Modal -->
-    <div id="aiExamplesModal" style="display:none; position:fixed; inset:0; z-index:10000;">
-      <div id="aiExamplesOverlay" style="position:absolute; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(4px); display:flex; justify-content:center; align-items:center; padding:20px;">
-        <div style="background:linear-gradient(145deg,#1f2937,#111827); border-radius:16px; width:100%; max-width:560px; max-height:85vh; overflow-y:auto; border:1px solid rgba(255,255,255,0.1); box-shadow:0 25px 50px rgba(0,0,0,0.5);">
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:20px 24px 16px;">
-            <h3 style="color:#fff; font-size:1.1rem; font-weight:600; display:flex; align-items:center; gap:8px;">
-              <i class="fas fa-lightbulb" style="color:#f59e0b;"></i>
-              "<span id="aiExamplesWord"></span>" in context
-            </h3>
-            <button id="closeAiExamplesModal" style="background:none; border:none; color:#9ca3af; cursor:pointer; font-size:1.2rem; padding:4px;">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-          <div style="padding:0 24px 24px;">
-            <div id="aiExamplesLoading" style="text-align:center; padding:40px 32px;">
-              <div style="display:flex; justify-content:center; gap:8px;">
-                <span class="ai-dot"></span>
-                <span class="ai-dot"></span>
-                <span class="ai-dot"></span>
-              </div>
-              <div class="ai-loading-text">Generating examples...</div>
-            </div>
-            <ol id="aiExamplesList" style="display:none; list-style:none; margin:0; padding:0; flex-direction:column; gap:10px;"></ol>
-            <div id="aiExamplesError" style="display:none; color:#f87171; text-align:center; padding:24px;"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Edit Card Modal -->
-    <div id="editCardModal" class="edit-card-modal" style="display: none;">
-      <div class="edit-modal-overlay">
-        <div class="edit-modal-content">
-          <div class="edit-modal-header">
-            <h3 class="edit-modal-title">
-              <i class="fas fa-edit"></i>
-              {{ manual_texts.edit_card|default:'Edit Card' }}
-            </h3>
-            <button id="closeEditModal" class="close-edit-modal">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-
-          <div class="edit-modal-body">
-            <form id="editCardForm" class="edit-card-form">
-              <!-- Word Field -->
-              <div class="form-group">
-                <label for="editWord" class="form-label">
-                  {{ manual_texts.english_word|default:'English Word' }}
-                </label>
-                <input
-                  type="text"
-                  id="editWord"
-                  name="word"
-                  class="form-input"
-                  required
-                />
-              </div>
-
-              <!-- Part of Speech Field -->
-              <div class="form-group">
-                <label for="editPartOfSpeech" class="form-label">
-                  {{ manual_texts.part_of_speech|default:'Part of Speech' }}
-                </label>
-                <select
-                  id="editPartOfSpeech"
-                  name="part_of_speech"
-                  class="form-input form-select"
-                >
-                  <option value="">{{ manual_texts.select_part_of_speech|default:'Select part of speech...' }}</option>
-                  <option value="noun">{{ manual_texts.noun|default:'Noun' }}</option>
-                  <option value="verb">{{ manual_texts.verb|default:'Verb' }}</option>
-                  <option value="adjective">{{ manual_texts.adjective|default:'Adjective' }}</option>
-                  <option value="adverb">{{ manual_texts.adverb|default:'Adverb' }}</option>
-                  <option value="pronoun">{{ manual_texts.pronoun|default:'Pronoun' }}</option>
-                  <option value="preposition">{{ manual_texts.preposition|default:'Preposition' }}</option>
-                  <option value="conjunction">{{ manual_texts.conjunction|default:'Conjunction' }}</option>
-                  <option value="interjection">{{ manual_texts.interjection|default:'Interjection' }}</option>
-                  <option value="article">{{ manual_texts.article|default:'Article' }}</option>
-                  <option value="determiner">{{ manual_texts.determiner|default:'Determiner' }}</option>
-                  <option value="modal">{{ manual_texts.modal|default:'Modal' }}</option>
-                  <option value="auxiliary">{{ manual_texts.auxiliary|default:'Auxiliary' }}</option>
-                  <option value="phrasal verb">{{ manual_texts.phrasal_verb|default:'Phrasal Verb' }}</option>
-                  <option value="idiom">{{ manual_texts.idiom|default:'Idiom' }}</option>
-                  <option value="phrase">{{ manual_texts.phrase|default:'Phrase' }}</option>
-                </select>
-              </div>
-
-              <!-- Phonetic Field -->
-              <div class="form-group">
-                <label for="editPhonetic" class="form-label">
-                  {{ manual_texts.phonetic|default:'Phonetic' }}
-                </label>
-                <input
-                  type="text"
-                  id="editPhonetic"
-                  name="phonetic"
-                  class="form-input"
-                  placeholder="{{ manual_texts.phonetic_placeholder|default:'e.g., /ˈwɜːrd/' }}"
-                />
-              </div>
-
-              <!-- Audio URL Field -->
-              <div class="form-group">
-                <label for="editAudioUrl" class="form-label">
-                  {{ manual_texts.audio_url|default:'Audio URL' }}
-                </label>
-                <input
-                  type="url"
-                  id="editAudioUrl"
-                  name="audio_url"
-                  class="form-input"
-                  placeholder="{{ manual_texts.audio_url_placeholder|default:'https://example.com/audio.mp3' }}"
-                />
-              </div>
-
-              <!-- Definition Fields -->
-              <div class="form-group">
-                <label for="editEnglishDefinition" class="form-label">
-                  {{ manual_texts.english_definition|default:'English Definition' }}
-                </label>
-                <input
-                  type="text"
-                  id="editEnglishDefinition"
-                  name="english_definition"
-                  class="form-input"
-                  placeholder="{{ manual_texts.english_definition_placeholder|default:'Enter English definition...' }}"
-                  required
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="editVietnameseDefinition" class="form-label">
-                  {{ manual_texts.vietnamese_definition|default:'Vietnamese Definition' }}
-                </label>
-                <input
-                  type="text"
-                  id="editVietnameseDefinition"
-                  name="vietnamese_definition"
-                  class="form-input"
-                  placeholder="{{ manual_texts.vietnamese_definition_placeholder|default:'Enter Vietnamese definition...' }}"
-                  required
-                />
-              </div>
-            </form>
-          </div>
-
-          <div class="edit-modal-footer">
-            <button type="button" id="cancelEditBtn" class="cancel-edit-btn">
-              <i class="fas fa-times"></i>
-              {{ manual_texts.cancel|default:'Cancel' }}
-            </button>
-            <button type="button" id="saveEditBtn" class="save-edit-btn">
-              <i class="fas fa-save"></i>
-              {{ manual_texts.save|default:'Save' }}
+      <div id="answerSection" class="stack">
+        <div id="cardDefs" class="study-definitions"></div>
+        <div id="detailedFeedbackArea" class="hidden"></div>
+        <div id="cardExample" class="study-example">
+          <div class="study-example__row">
+            <p id="cardExampleText" class="study-example__text"></p>
+            <button type="button" id="cardExampleAudioBtn" class="icon-btn" aria-label="Play example" title="Play example">
+              {% include "partials/_icon.html" with name="volume" size=16 %}
             </button>
           </div>
         </div>
+        <div id="optionsArea" class="study-options"></div>
       </div>
+
+      <div id="gradeButtons" class="grade-bar">
+        <span class="text-xs text-muted">How well did you recall it?</span>
+        <div class="grade-bar__buttons">
+          <button type="button" class="grade-btn" data-grade="0"><kbd class="kbd">1</kbd> {{ manual_texts.grade_again }}</button>
+          <button type="button" class="grade-btn" data-grade="1"><kbd class="kbd">2</kbd> {{ manual_texts.grade_hard }}</button>
+          <button type="button" class="grade-btn" data-grade="2"><kbd class="kbd">3</kbd> {{ manual_texts.grade_good }}</button>
+          <button type="button" class="grade-btn" data-grade="3"><kbd class="kbd">4</kbd> {{ manual_texts.grade_easy }}</button>
+        </div>
+      </div>
+
+      <div id="noCardMsg" class="empty-state study-no-cards">
+        <p class="empty-state__title">{{ manual_texts.no_cards_due }}</p>
+        <button type="button" id="noCardBackBtn" class="btn btn--secondary">{{ manual_texts.options }}</button>
+      </div>
+    </article>
+
+    <div class="study-shortcuts" aria-hidden="true">
+      <span><kbd class="kbd">1</kbd>–<kbd class="kbd">4</kbd> answer / grade</span>
+      <span><kbd class="kbd">Space</kbd> next</span>
+      <span><kbd class="kbd">R</kbd> audio</span>
+      <span><kbd class="kbd">Esc</kbd> exit</span>
+    </div>
+  </section>
+</div>
+
+<!-- Study Options Modal (session settings & quick switch) -->
+<div id="studyOptionsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="studyOptionsTitle">
+  <div class="modal__backdrop" data-close-options></div>
+  <div class="modal__panel modal__panel--sm">
+    <div class="modal__header">
+      <h3 class="modal__title" id="studyOptionsTitle">{{ manual_texts.options }}</h3>
+      <button type="button" class="icon-btn" data-close-options aria-label="Close">
+        {% include "partials/_icon.html" with name="x" size=18 %}
+      </button>
+    </div>
+    <div class="modal__body stack">
+      <div class="cluster cluster--between text-sm text-muted">
+        <span id="statsInfo">{{ manual_texts.correct }}: 0 · {{ manual_texts.incorrect }}: 0</span>
+        <span id="timerText" class="text-mono">00:00</span>
+      </div>
+      <label class="toggle">
+        <span>{{ manual_texts.sound_feedback }}</span>
+        <input type="checkbox" id="audioToggle" checked />
+      </label>
+      <label class="toggle">
+        <span>{{ manual_texts.skip_feedback }}</span>
+        <input type="checkbox" id="skipFeedbackToggle" />
+      </label>
+    </div>
+    <div class="modal__footer">
+      <button type="button" id="changeModeBtn" class="btn btn--secondary">Change decks / mode</button>
+      <button type="button" class="btn btn--primary" data-close-options>Done</button>
     </div>
   </div>
 </div>
 
-<!-- Review Completion Success Modal -->
-<div id="reviewCompletionModal" class="modal-overlay" style="display: none">
-  <div class="modal-content success-modal">
-    <div class="modal-header">
-      <h2 class="modal-title">{{ manual_texts.review_completed_title }}</h2>
-    </div>
-    <div class="modal-body">
-      <div class="success-icon">🎉</div>
-      <p class="success-message">{{ manual_texts.review_completed_message }}</p>
-    </div>
-    <div class="modal-footer">
-      <button id="continueStudyingBtn" class="modal-button primary">
-        {{ manual_texts.continue_studying }}
+<!-- AI Context Examples Modal -->
+<div id="aiExamplesModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aiExamplesHeading">
+  <div id="aiExamplesOverlay" class="modal__backdrop"></div>
+  <div class="modal__panel">
+    <div class="modal__header">
+      <h3 class="modal__title" id="aiExamplesHeading">"<span id="aiExamplesWord"></span>" in context</h3>
+      <button type="button" id="closeAiExamplesModal" class="icon-btn" aria-label="Close">
+        {% include "partials/_icon.html" with name="x" size=18 %}
       </button>
+    </div>
+    <div class="modal__body">
+      <div id="aiExamplesLoading" class="study-loading">
+        <span class="spinner" aria-label="Loading examples"></span>
+      </div>
+      <ol id="aiExamplesList" class="ai-examples-list hidden"></ol>
+      <p id="aiExamplesError" class="text-sm text-danger hidden"></p>
     </div>
   </div>
 </div>
 
+<!-- Edit Card Modal -->
+<div id="editCardModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="editCardTitle">
+  <div class="modal__backdrop" data-close-edit></div>
+  <div class="modal__panel">
+    <div class="modal__header">
+      <h3 class="modal__title" id="editCardTitle">{{ manual_texts.edit_card }}</h3>
+      <button type="button" id="closeEditModal" class="icon-btn" aria-label="Close">
+        {% include "partials/_icon.html" with name="x" size=18 %}
+      </button>
+    </div>
+    <div class="modal__body">
+      <form id="editCardForm" class="stack">
+        <div class="grid-2">
+          <div class="field">
+            <label for="editWord" class="field__label">{{ manual_texts.term_label }}</label>
+            <input type="text" id="editWord" name="word" class="input" required />
+          </div>
+          <div class="field">
+            <label for="editPartOfSpeech" class="field__label">{{ manual_texts.part_of_speech }}</label>
+            <select id="editPartOfSpeech" name="part_of_speech" class="select">
+              <option value="">—</option>
+              <option value="noun">Noun</option>
+              <option value="verb">Verb</option>
+              <option value="adjective">Adjective</option>
+              <option value="adverb">Adverb</option>
+              <option value="pronoun">Pronoun</option>
+              <option value="preposition">Preposition</option>
+              <option value="conjunction">Conjunction</option>
+              <option value="interjection">Interjection</option>
+              <option value="determiner">Determiner</option>
+              <option value="phrasal verb">Phrasal verb</option>
+              <option value="idiom">Idiom</option>
+              <option value="phrase">Phrase</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="editPhonetic" class="field__label">{{ manual_texts.phonetic_label }}</label>
+            <input type="text" id="editPhonetic" name="phonetic" class="input" placeholder="/rɪˈzɪl.jənt/" />
+          </div>
+          <div class="field">
+            <label for="editAudioUrl" class="field__label">{{ manual_texts.audio_url_label }}</label>
+            <input type="url" id="editAudioUrl" name="audio_url" class="input" placeholder="https://..." />
+          </div>
+        </div>
+        <div class="field">
+          <label for="editEnglishDefinition" class="field__label">{{ manual_texts.english_definition_label }}</label>
+          <input type="text" id="editEnglishDefinition" name="english_definition" class="input" required />
+        </div>
+        <div class="field">
+          <label for="editVietnameseDefinition" class="field__label">{{ manual_texts.vietnamese_definition_label }}</label>
+          <input type="text" id="editVietnameseDefinition" name="vietnamese_definition" class="input" required />
+        </div>
+      </form>
+    </div>
+    <div class="modal__footer">
+      <button type="button" id="cancelEditBtn" class="btn btn--secondary">{{ manual_texts.cancel }}</button>
+      <button type="button" id="saveEditBtn" class="btn btn--primary">{{ manual_texts.save_changes }}</button>
+    </div>
+  </div>
+</div>
+
+<!-- Review Completion Modal -->
+<div id="reviewCompletionModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reviewDoneTitle">
+  <div class="modal__backdrop"></div>
+  <div class="modal__panel modal__panel--sm">
+    <div class="modal__header">
+      <h3 class="modal__title" id="reviewDoneTitle">{{ manual_texts.review_completed_title }}</h3>
+    </div>
+    <div class="modal__body">
+      <p class="text-sm text-muted">{{ manual_texts.review_completed_message }}</p>
+    </div>
+    <div class="modal__footer">
+      <button type="button" id="continueStudyingBtn" class="btn btn--primary">{{ manual_texts.continue_studying }}</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -731,92 +419,11 @@
     "review_completed_title": "{{ manual_texts.review_completed_title|escapejs }}",
     "review_completed_message": "{{ manual_texts.review_completed_message|escapejs }}",
     "continue_studying": "{{ manual_texts.continue_studying|escapejs }}",
-    "favorite_words_count": "{{ manual_texts.favorite_words_count|default:'favorite words'|escapejs }}"
+    "select_deck_alert": "{{ manual_texts.select_deck_alert|escapejs }}",
+    "favorite_words_count": "{{ manual_texts.favorite_words_count|escapejs }}"
   }
 }
 </script>
-
-<!-- Deck Selection Popup Modal -->
-<div id="deckSelectorModal" class="deck-modal-overlay">
-  <div class="deck-modal">
-    <div class="deck-modal-header">
-      <h3 class="modal-title">
-        <i class="fas fa-layer-group"></i>
-        {{ manual_texts.select_decks }}
-      </h3>
-      <button type="button" id="closeDeckModal" class="close-modal-btn">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-
-    <div class="deck-modal-content">
-      <!-- Search and controls -->
-      <div class="deck-controls">
-        <div class="search-container">
-          <input type="text" id="deckSearchInput" placeholder="{{ manual_texts.search_decks|default:'Search decks...' }}" class="deck-search-input">
-          <i class="fas fa-search search-icon"></i>
-          <button type="button" id="clearDeckSearch" class="clear-search-btn" title="{{ manual_texts.clear|default:'Clear' }}" aria-label="Clear search">
-            <i class="fas fa-times-circle"></i>
-          </button>
-        </div>
-        <div class="deck-actions">
-          <button type="button" id="selectFilteredDecks" class="action-btn" title="{{ manual_texts.select_visible|default:'Select Visible' }}">
-            <i class="fas fa-check-double"></i>
-            {{ manual_texts.select_visible|default:'Select Visible' }}
-          </button>
-          <button type="button" id="selectAllDecks" class="action-btn">
-            <i class="fas fa-check-square"></i>
-            {{ manual_texts.select_all|default:'Select All' }}
-          </button>
-          <button type="button" id="deselectAllDecks" class="action-btn">
-            <i class="fas fa-square"></i>
-            {{ manual_texts.deselect_all|default:'Deselect All' }}
-          </button>
-        </div>
-      </div>
-      
-      <!-- Selected counter -->
-      <div class="selection-info">
-        <span class="badge" id="selectedCount">0</span>
-        <span class="selection-label">{{ manual_texts.decks_selected|default:'decks selected' }}</span>
-      </div>
-
-      <!-- Deck grid -->
-      <div class="deck-grid" id="deckGrid">
-        {% for d in decks %}
-        <label class="deck-card" data-deck-name="{{ d.name|lower }}">
-          <input type="checkbox" name="deck_ids" value="{{ d.id }}" class="deck-checkbox" />
-          <div class="deck-card-content">
-            <div class="deck-header">
-              <span class="deck-name">{{ d.name }}</span>
-              <div class="deck-check-indicator">
-                <i class="fas fa-check"></i>
-              </div>
-            </div>
-            <div class="deck-stats">
-              <span class="deck-count">{{ d.flashcards.count }} {{ manual_texts.words_unit }}</span>
-            </div>
-          </div>
-        </label>
-        {% empty %}
-        <p class="no-decks-message">{{ manual_texts.no_decks_available }}</p>
-        {% endfor %}
-      </div>
-    </div>
-
-    <div class="deck-modal-footer">
-      <button type="button" id="cancelDeckSelection" class="cancel-btn">
-        <i class="fas fa-times"></i>
-        {{ manual_texts.cancel|default:'Cancel' }}
-      </button>
-      <button type="button" id="confirmDeckSelection" class="confirm-btn">
-        <i class="fas fa-check"></i>
-        {{ manual_texts.confirm|default:'Confirm' }}
-      </button>
-    </div>
-  </div>
-</div>
-
 <script type="module" src="{% static 'js/pages/study/index.js' %}"></script>
 <script src="{% static 'js/ai-examples.js' %}"></script>
 {% endblock %}

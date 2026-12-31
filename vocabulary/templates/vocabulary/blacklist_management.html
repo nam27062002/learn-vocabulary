@@ -1,288 +1,100 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Blacklist Management - Learn English{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="{% static 'css/pages/blacklist.css' %}" />
-{% endblock %}
+{% block title %}{{ manual_texts.blacklist_management }} - {{ manual_texts.learn_english }}{% endblock %}
 
 {% block content %}
-<div id="blacklist-app" class="blacklist-manager">
-  <!-- Enhanced Header with Statistics -->
-  <div class="manager-header">
-    <div class="header-content">
-      <h1 class="manager-title">
-        <i class="fas fa-ban"></i>
-        {{ manual_texts.blacklist_management|default:"Blacklist Management" }}
-      </h1>
-      <p class="manager-subtitle">{{ manual_texts.manage_words_excluded|default:"Manage words excluded from your study sessions" }}</p>
+<div id="blacklist-app" class="stack stack--lg">
+  {% include "partials/_page_header.html" with title=manual_texts.blacklist_management subtitle=manual_texts.manage_words_excluded %}
+
+  <!-- Controls bar -->
+  <div class="cluster cluster--between">
+    <div class="toolbar-search">
+      <div class="search-box">
+        <span class="search-box__icon">{% include "partials/_icon.html" with name="search" size=16 %}</span>
+        <label for="search-input" class="sr-only">{{ manual_texts.search_words_decks }}</label>
+        <input type="text" id="search-input" class="input" placeholder="{{ manual_texts.search_words_decks }}" autocomplete="off" />
+        <button type="button" id="clear-search" class="icon-btn search-box__clear hidden" aria-label="Clear search">
+          {% include "partials/_icon.html" with name="x" size=14 %}
+        </button>
+      </div>
+      <label for="cefr-filter" class="sr-only">Filter by CEFR level</label>
+      <select id="cefr-filter" class="select select--auto">
+        <option value="">All levels</option>
+        <option value="A1">A1</option>
+        <option value="A2">A2</option>
+        <option value="B1">B1</option>
+        <option value="B2">B2</option>
+        <option value="C1">C1</option>
+        <option value="C2">C2</option>
+        <option value="N/A">Unclassified</option>
+      </select>
     </div>
 
-    <!-- Comprehensive Statistics Dashboard -->
-    <div class="stats-dashboard">
-      <div class="stat-card total-words">
-        <div class="stat-icon">
-          <i class="fas fa-ban"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-number" id="total-blacklisted">0</div>
-          <div class="stat-label">{{ manual_texts.total_blacklisted|default:"Total Blacklisted" }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card filtered-words">
-        <div class="stat-icon">
-          <i class="fas fa-filter"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-number" id="filtered-count">0</div>
-          <div class="stat-label">{{ manual_texts.filtered_results|default:"Filtered Results" }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card selected-words">
-        <div class="stat-icon">
-          <i class="fas fa-check-square"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-number" id="selected-count">0</div>
-          <div class="stat-label">{{ manual_texts.selected|default:"Selected" }}</div>
-        </div>
-      </div>
-
-      <div class="stat-card pages-info">
-        <div class="stat-icon">
-          <i class="fas fa-file-alt"></i>
-        </div>
-        <div class="stat-content">
-          <div class="stat-number" id="current-page-info">1/1</div>
-          <div class="stat-label">{{ manual_texts.page|default:"Page" }}</div>
-        </div>
-      </div>
+    <div class="cluster">
+      <button type="button" id="select-all-global" class="btn btn--secondary btn--sm">{{ manual_texts.select_all }}</button>
+      <button type="button" id="select-none" class="btn btn--ghost btn--sm">{{ manual_texts.clear }}</button>
+      <button type="button" id="bulk-remove-btn" class="btn btn--danger btn--sm" disabled>{{ manual_texts.remove_selected }}</button>
     </div>
   </div>
 
-  <!-- Enhanced Controls Bar -->
-  <div class="controls-bar">
-    <div class="search-section">
-      <div class="search-input-wrapper">
-        <i class="fas fa-search"></i>
-        <input type="text" id="search-input" class="search-input" placeholder="{{ manual_texts.search_words_decks|default:'Search words, decks, or definitions...' }}">
-        <button id="clear-search" class="clear-search-btn" style="display: none;">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="search-status" id="search-status"></div>
-    </div>
-
-    <div class="filter-section">
-      <div class="cefr-filter-wrapper">
-        <label for="cefr-filter" class="filter-label">
-          <i class="fas fa-graduation-cap"></i>
-          CEFR Level:
-        </label>
-        <select id="cefr-filter" class="filter-select">
-          <option value="">All Levels</option>
-          <option value="A1">A1 - Beginner</option>
-          <option value="A2">A2 - Elementary</option>
-          <option value="B1">B1 - Intermediate</option>
-          <option value="B2">B2 - Upper Intermediate</option>
-          <option value="C1">C1 - Advanced</option>
-          <option value="C2">C2 - Proficient</option>
-          <option value="N/A">N/A - Not classified</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="action-section">
-      <div class="selection-controls">
-        <button id="select-all-global" class="action-btn select-all-btn" title="{{ manual_texts.select_all|default:'Select all blacklisted words across all pages' }}">
-          <i class="fas fa-check-double"></i>
-          <span>{{ manual_texts.select_all|default:"Select All" }}</span>
-        </button>
-        <button id="select-none" class="action-btn select-none-btn" title="{{ manual_texts.clear|default:'Clear all selections' }}">
-          <i class="fas fa-square"></i>
-          <span>{{ manual_texts.clear|default:"Clear" }}</span>
-        </button>
-      </div>
-
-      <div class="bulk-actions">
-        <button id="bulk-remove-btn" class="action-btn bulk-remove-btn" disabled>
-          <i class="fas fa-trash-alt"></i>
-          <span>{{ manual_texts.remove_selected|default:"Remove Selected" }}</span>
-        </button>
-      </div>
+  <!-- Bulk removal confirmation strip -->
+  <div id="selection-summary" class="alert alert--warning cluster cluster--between hidden" role="status">
+    <span id="selection-text">0 selected</span>
+    <div class="cluster">
+      <button type="button" id="cancel-selection" class="btn btn--secondary btn--sm">{{ manual_texts.cancel }}</button>
+      <button type="button" id="confirm-bulk-remove" class="btn btn--danger-solid btn--sm">{{ manual_texts.confirm_removal }}</button>
     </div>
   </div>
 
-  <!-- Selection Summary Bar -->
-  <div id="selection-summary" class="selection-summary" style="display: none;">
-    <div class="summary-content">
-      <i class="fas fa-info-circle"></i>
-      <span id="selection-text">0 words selected</span>
-      <div class="summary-actions">
-        <button id="confirm-bulk-remove" class="confirm-btn">
-          <i class="fas fa-check"></i>
-          {{ manual_texts.confirm_removal|default:"Confirm Removal" }}
-        </button>
-        <button id="cancel-selection" class="cancel-btn">
-          <i class="fas fa-times"></i>
-          {{ manual_texts.cancel|default:"Cancel" }}
-        </button>
-      </div>
-    </div>
+  <!-- Loading indicator -->
+  <div id="loading-indicator" class="cluster hidden" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span class="text-sm text-muted">{{ manual_texts.loading_blacklisted_words }}</span>
   </div>
 
-  <div class="table-header-actions">
-      <div class="view-options">
-        <button id="view-grid" class="view-btn" title="{{ manual_texts.grid_view|default:'Grid View' }}">
-          <i class="fas fa-th"></i>
-        </button>
-        <button id="view-table" class="view-btn active" title="{{ manual_texts.table_view|default:'Table View' }}">
-          <i class="fas fa-list"></i>
-        </button>
-      </div>
-
-      <div class="table-info">
-        <span id="table-showing-info">{{ manual_texts.showing_words|default:"Showing 0 of 0 words" }}</span>
-      </div>
-    </div>
-
-  <!-- Enhanced Table Container -->
-  <div class="table-container">
-
-
-    <table class="blacklist-table">
+  <!-- Table -->
+  <div class="table-wrap" id="blacklist-table-wrap">
+    <table class="table">
       <thead>
         <tr>
-          <th class="checkbox-column">
-            <div class="checkbox-wrapper">
-              <input type="checkbox" id="select-all-checkbox" class="page-select-all">
-              <label for="select-all-checkbox" class="checkbox-label">
-                <span class="checkbox-text">{{ manual_texts.select_page|default:"Select Page" }}</span>
-              </label>
-            </div>
+          <th>
+            <label class="sr-only" for="select-all-checkbox">{{ manual_texts.select_page }}</label>
+            <input type="checkbox" id="select-all-checkbox" />
           </th>
-          <th class="word-column sortable" data-sort="flashcard__word">
-            <div class="header-content">
-              <i class="fas fa-font"></i>
-              <span>{{ manual_texts.word|default:"Word" }}</span>
-              <span class="sort-indicator"></span>
-            </div>
-          </th>
-          <th class="deck-column sortable" data-sort="flashcard__deck__name">
-            <div class="header-content">
-              <i class="fas fa-layer-group"></i>
-              <span>{{ manual_texts.deck|default:"Deck" }}</span>
-              <span class="sort-indicator"></span>
-            </div>
-          </th>
-          <th class="cefr-column sortable" data-sort="flashcard__cefr_level">
-            <div class="header-content">
-              <i class="fas fa-graduation-cap"></i>
-              <span>CEFR Level</span>
-              <span class="sort-indicator"></span>
-            </div>
-          </th>
-          <th class="date-column sortable" data-sort="blacklisted_at">
-            <div class="header-content">
-              <i class="fas fa-calendar-alt"></i>
-              <span>{{ manual_texts.blacklisted_at|default:"Date Added" }}</span>
-              <span class="sort-indicator"></span>
-            </div>
-          </th>
-          <th class="actions-column">
-            <div class="header-content">
-              <i class="fas fa-cog"></i>
-              <span>{{ manual_texts.actions|default:"Actions" }}</span>
-            </div>
-          </th>
+          <th class="sortable" data-sort="flashcard__word">{{ manual_texts.word }} <span class="sort-indicator"></span></th>
+          <th class="sortable" data-sort="flashcard__deck__name">{{ manual_texts.deck }} <span class="sort-indicator"></span></th>
+          <th class="sortable" data-sort="flashcard__cefr_level">Level <span class="sort-indicator"></span></th>
+          <th class="sortable" data-sort="blacklisted_at">{{ manual_texts.blacklisted_at }} <span class="sort-indicator"></span></th>
+          <th aria-label="{{ manual_texts.actions }}"></th>
         </tr>
       </thead>
-      <tbody id="table-body">
-        <!-- Rows will be injected by JavaScript -->
-      </tbody>
+      <tbody id="table-body"></tbody>
     </table>
-
-    <!-- Enhanced Loading States -->
-    <div id="loading-indicator" class="loading-overlay" style="display: none;">
-      <div class="loading-content">
-        <div class="loading-spinner"></div>
-        <div class="loading-text">{{ manual_texts.loading_blacklisted_words|default:"Loading blacklisted words..." }}</div>
-      </div>
-    </div>
-
-    <!-- Enhanced Empty State -->
-    <div id="empty-state" class="empty-state" style="display: none;">
-      <div class="empty-icon">
-        <i class="fas fa-ban"></i>
-      </div>
-      <h3>{{ manual_texts.no_blacklisted_words_found|default:"No Blacklisted Words Found" }}</h3>
-      <p>{{ manual_texts.no_blacklisted_words_message|default:"You haven't blacklisted any words yet, or no words match your current search." }}</p>
-      <div class="empty-actions">
-        <a href="/study/" class="action-btn primary-btn">
-          <i class="fas fa-play"></i>
-          {{ manual_texts.start_studying|default:"Start Studying" }}
-        </a>
-        <a href="/decks/" class="action-btn secondary-btn">
-          <i class="fas fa-layer-group"></i>
-          {{ manual_texts.browse_decks|default:"Browse Decks" }}
-        </a>
-      </div>
-    </div>
   </div>
 
-    <div id="grid-container" class="grid-view" style="display: none;">
-        <!-- Grid items will be injected by JavaScript -->
-    </div>
-
-  <!-- Enhanced Pagination Footer -->
-  <div class="pagination-footer">
-    <div class="pagination-info">
-      <div class="page-stats">
-        <span id="pagination-text">{{ manual_texts.showing_words|default:"Showing 0-0 of 0 words" }}</span>
-      </div>
-      <div class="page-size-selector">
-        <label for="page-size">{{ manual_texts.items_per_page|default:"Items per page:" }}</label>
-        <select id="page-size" class="page-size-select">
-          <option value="10">10</option>
-          <option value="20" selected>20</option>
-          <option value="50">50</option>
-          <option value="100">100</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="pagination-controls">
-      <button id="first-page-btn" class="pagination-btn" disabled title="{{ manual_texts.first_page|default:'First Page' }}">
-        <i class="fas fa-angle-double-left"></i>
-      </button>
-      <button id="prev-page-btn" class="pagination-btn" disabled title="{{ manual_texts.previous_page|default:'Previous Page' }}">
-        <i class="fas fa-angle-left"></i>
-        <span>{{ manual_texts.previous_page|default:"Previous" }}</span>
-      </button>
-
-      <div class="page-numbers" id="page-numbers">
-        <!-- Page numbers will be generated by JavaScript -->
-      </div>
-
-      <button id="next-page-btn" class="pagination-btn" disabled title="{{ manual_texts.next_page|default:'Next Page' }}">
-        <span>{{ manual_texts.next_page|default:"Next" }}</span>
-        <i class="fas fa-angle-right"></i>
-      </button>
-      <button id="last-page-btn" class="pagination-btn" disabled title="{{ manual_texts.last_page|default:'Last Page' }}">
-        <i class="fas fa-angle-double-right"></i>
-      </button>
-    </div>
-
-    <div class="quick-navigation">
-      <label for="goto-page">{{ manual_texts.go_to_page|default:"Go to page:" }}</label>
-      <input type="number" id="goto-page" class="goto-page-input" min="1" max="1" placeholder="1">
-      <button id="goto-page-btn" class="goto-btn">{{ manual_texts.go|default:"Go" }}</button>
-    </div>
+  <!-- Empty state -->
+  <div id="empty-state" class="hidden">
+    {% url 'study' as study_url %}
+    {% url 'deck_list' as decks_url %}
+    {% include "partials/_empty_state.html" with icon="ban" title=manual_texts.no_blacklisted_words_found message=manual_texts.no_blacklisted_words_message primary_url=study_url primary_label=manual_texts.start_studying secondary_url=decks_url secondary_label=manual_texts.browse_decks %}
   </div>
+
+  <!-- Simple Prev/Next pagination -->
+  <nav class="pagination" aria-label="Blacklist pagination">
+    <span id="pagination-text"></span>
+    <div class="pagination__controls">
+      <label for="page-size" class="sr-only">{{ manual_texts.items_per_page }}</label>
+      <select id="page-size" class="select select--auto">
+        <option value="20" selected>20 / page</option>
+        <option value="50">50 / page</option>
+        <option value="100">100 / page</option>
+      </select>
+      <button type="button" id="prev-page-btn" class="btn btn--secondary btn--sm" disabled>{{ manual_texts.previous_page }}</button>
+      <span id="current-page-info" class="text-sm">1 / 1</span>
+      <button type="button" id="next-page-btn" class="btn btn--secondary btn--sm" disabled>{{ manual_texts.next_page }}</button>
+    </div>
+  </nav>
 </div>
 {% endblock %}
 
@@ -290,21 +102,18 @@
 <script id="blacklist-config" type="application/json">
 {
   "labels": {
-    "searchingFor": "{{ manual_texts.searching_for|default:'Searching for "{query}" - {count} results found'|escapejs }}",
-    "wordsSelected": "{{ manual_texts.words_selected|default:'{count} word{plural} selected'|escapejs }}",
-    "allWordsSelected": "{{ manual_texts.all_words_selected|default:'All {count} words selected'|escapejs }}",
-    "successfullyRemovedWords": "{{ manual_texts.successfully_removed_words|default:'Successfully removed {count} word{plural} from blacklist'|escapejs }}",
-    "wordRemovedFromBlacklist": "{{ manual_texts.word_removed_from_blacklist|default:'Word removed from blacklist'|escapejs }}",
-    "errorRemovingWord": "{{ manual_texts.error_removing_word|default:'Error removing word: {error}'|escapejs }}",
-    "errorRemovingItems": "{{ manual_texts.error_removing_items|default:'Error removing items: {error}'|escapejs }}",
-    "errorSelectingAllItems": "{{ manual_texts.error_selecting_all_items|default:'Error selecting all items'|escapejs }}",
-    "errorLoadingBlacklistedWords": "{{ manual_texts.error_loading_blacklisted_words|default:'Error loading blacklisted words. Please try again.'|escapejs }}",
-    "removing": "{{ manual_texts.removing|default:'Removing...'|escapejs }}",
-    "showingWords": "{{ manual_texts.showing_words|default:'Showing {start}-{end} of {total} words'|escapejs }}",
-    "removeFromBlacklist": "{{ manual_texts.remove_from_blacklist|default:'Remove from blacklist'|escapejs }}",
-    "selectAll": "{{ manual_texts.select_all|default:'Select All'|escapejs }}",
-    "removeSelected": "{{ manual_texts.remove_selected|default:'Remove Selected'|escapejs }}",
-    "confirmRemoval": "{{ manual_texts.confirm_removal|default:'Confirm Removal'|escapejs }}"
+    "wordsSelected": "{{ manual_texts.words_selected|escapejs }}",
+    "allWordsSelected": "{{ manual_texts.all_words_selected|escapejs }}",
+    "successfullyRemovedWords": "{{ manual_texts.successfully_removed_words|escapejs }}",
+    "wordRemovedFromBlacklist": "{{ manual_texts.word_removed_from_blacklist|escapejs }}",
+    "errorRemovingWord": "{{ manual_texts.error_removing_word|escapejs }}",
+    "errorRemovingItems": "{{ manual_texts.error_removing_items|escapejs }}",
+    "errorSelectingAllItems": "{{ manual_texts.error_selecting_all_items|escapejs }}",
+    "errorLoadingBlacklistedWords": "{{ manual_texts.error_loading_blacklisted_words|escapejs }}",
+    "showingWords": "{{ manual_texts.showing_words|escapejs }}",
+    "removeFromBlacklist": "{{ manual_texts.remove_from_blacklist|escapejs }}",
+    "selectAll": "{{ manual_texts.select_all|escapejs }}",
+    "removeSelected": "{{ manual_texts.remove_selected|escapejs }}"
   }
 }
 </script>

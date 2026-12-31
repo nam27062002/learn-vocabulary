@@ -131,18 +131,17 @@ class QuickAddWordsTestCase(TestCase):
         )
 
     def test_quick_add_section_in_template(self):
-        """Test that the quick add section is present in the add flashcard page"""
+        """Test that the quick add panel and inputs are present on the add flashcard page"""
         self.client.login(email='testuser@example.com', password='testpass123')
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
 
-        # Check for Quick Add elements
-        self.assertContains(response, 'quick-add-section')
-        self.assertContains(response, 'quick-add-input')
-        self.assertContains(response, 'generate-cards-btn')
-        self.assertContains(response, 'Quick Add Multiple Words')
-        self.assertContains(response, 'separated by | (pipe)')
+        self.assertContains(response, 'id="quick-add-panel"')
+        self.assertContains(response, 'id="quick-add-input"')
+        self.assertContains(response, 'id="generate-cards-btn"')
+        self.assertContains(response, 'id="quick-add-toggle-btn"')
+        self.assertContains(response, 'Separate words with |')
 
     def test_quick_add_javascript_functions(self):
         """Test that the external Quick Add JS module is linked and defines its functions"""
@@ -167,21 +166,17 @@ class QuickAddWordsTestCase(TestCase):
             self.assertIn(fn_name, quick_add_js)
 
     def test_quick_add_styling(self):
-        """Test that the page links the external Quick Add stylesheet"""
+        """Test that the page links the external design-system stylesheet with zero inline CSS"""
         self.client.login(email='testuser@example.com', password='testpass123')
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
 
-        # Quick Add CSS moved out of the template into an external stylesheet;
-        # assert the stylesheet link, not inline selector text.
-        self.assertContains(response, 'css/add_flashcard.css')
-
-        # Markup classes still exist on elements (no inline CSS selector text)
-        self.assertContains(response, 'quick-add-section')
-        self.assertContains(response, 'generate-cards-btn')
-        self.assertContains(response, 'processing-indicator')
-        self.assertNotContains(response, '.quick-add-section {')
+        self.assertContains(response, 'css/pages/add_flashcard.css')
+        self.assertContains(response, 'id="quick-add-panel"')
+        self.assertContains(response, 'id="generate-cards-btn"')
+        self.assertContains(response, 'id="processing-indicator"')
+        self.assertNotContains(response, '<style')
 
     def test_quick_add_clearing_functionality(self):
         """Test that Quick Add card-clearing functions and labels are wired"""
@@ -191,8 +186,8 @@ class QuickAddWordsTestCase(TestCase):
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Replace Existing Cards?')
-        self.assertContains(response, 'clear all current cards')
+        self.assertContains(response, '"replaceExistingCards"')
+        self.assertContains(response, '"replaceCardsConfirmationHtml"')
 
         quick_add_js = (
             Path(__file__).resolve().parent.parent
@@ -209,7 +204,7 @@ class QuickAddWordsTestCase(TestCase):
 
         response = self.client.get(reverse('add_flashcard'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Yes, Replace All')
+        self.assertContains(response, '"yesReplaceAll"')
 
         quick_add_js = (
             Path(__file__).resolve().parent.parent

@@ -17,15 +17,14 @@ function escHtml(str) {
 function scoreBadgeHTML(result) {
   const pct = Math.round(result.score * 100);
   const cls = pct >= 80 ? 'high' : pct >= 50 ? 'medium' : 'low';
-  const emoji = pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '🔄';
   const properNote = result.proper_count > 0
-    ? ` <span class="text-xs text-purple-500 ml-1">(${result.proper_count} proper noun${result.proper_count > 1 ? 's' : ''} accepted)</span>`
+    ? ` (${result.proper_count} proper noun${result.proper_count > 1 ? 's' : ''} accepted)`
     : '';
   const semanticNote = result.semantic_count > 0
-    ? ` <span class="text-xs text-teal-500 ml-1">(${result.semantic_count} AI-accepted)</span>`
+    ? ` (${result.semantic_count} AI-accepted)`
     : '';
-  return `<span class="score-badge ${cls}">${emoji} ${pct}%</span>
-          <span class="text-sm text-gray-500">${result.correct_count} / ${result.total_count} words${properNote}${semanticNote}</span>`;
+  return `<span class="score-badge ${cls}">${pct}%</span>
+          <span class="text-sm text-muted">${result.correct_count} / ${result.total_count} words${properNote}${semanticNote}</span>`;
 }
 
 const config = readJsonScript('dictation-config', window.DICTATION_DATA || {});
@@ -128,7 +127,7 @@ function applyBadge(badge, prog) {
     badge.textContent = '–';
     badge.className = 'segment-badge badge-pending';
   } else if (prog.revealed) {
-    badge.textContent = '👁';
+    badge.textContent = 'Shown';
     badge.className = 'segment-badge badge-revealed';
   } else if (prog.score >= 0.8) {
     badge.textContent = `${Math.round(prog.score * 100)}%`;
@@ -172,12 +171,12 @@ function activateSegment(idx) {
   segTime.textContent = `${formatTime(seg.start_time)} – ${formatTime(seg.end_time)}`;
   segDuration.textContent = `${(seg.end_time - seg.start_time).toFixed(1)}s`;
 
-  playControls.style.display = 'flex';
-  inputArea.style.display = 'block';
-  resultArea.style.display = 'none';
-  answerReveal.style.display = 'none';
-  btnNext.style.display = 'none';
-  btnRetry.style.display = 'none';
+  playControls.classList.remove('hidden');
+  inputArea.classList.remove('hidden');
+  resultArea.classList.add('hidden');
+  answerReveal.classList.add('hidden');
+  btnNext.classList.add('hidden');
+  btnRetry.classList.add('hidden');
 
   const draft = loadDraft(seg.id);
   const savedResult = loadResult(seg.id);
@@ -244,7 +243,7 @@ async function checkAnswer() {
 
   btnCheck.disabled = true;
   const orig = btnCheck.innerHTML;
-  btnCheck.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Checking…';
+  btnCheck.textContent = 'Checking...';
 
   try {
     const resp = await fetch(config.checkUrl, {
@@ -260,7 +259,7 @@ async function checkAnswer() {
       body: JSON.stringify({ segment_id: seg.id, user_input: input, score: result.score, revealed_answer: false }),
     });
 
-    resultArea.style.display = 'block';
+    resultArea.classList.remove('hidden');
     scoreRow.innerHTML = scoreBadgeHTML(result);
     renderTokensInto(result.tokens, tokenDisplay);
 
@@ -269,8 +268,8 @@ async function checkAnswer() {
     draftBadge.classList.add('hidden');
     refreshBadge(seg.id, { score: result.score, revealed: false });
 
-    if (activeSegIdx < segments.length - 1) btnNext.style.display = 'inline-flex';
-    btnRetry.style.display = 'inline-flex';
+    if (activeSegIdx < segments.length - 1) btnNext.classList.remove('hidden');
+    btnRetry.classList.remove('hidden');
   } finally {
     btnCheck.disabled = false;
     btnCheck.innerHTML = orig;
@@ -319,7 +318,7 @@ btnReveal?.addEventListener('click', async () => {
   });
   const result = await resp.json();
   answerText.textContent = result.transcript || '';
-  answerReveal.style.display = 'block';
+  answerReveal.classList.remove('hidden');
 
   await fetch(config.saveUrl, {
     method: 'POST',
@@ -333,10 +332,10 @@ btnReveal?.addEventListener('click', async () => {
 });
 
 btnRetry?.addEventListener('click', () => {
-  resultArea.style.display = 'none';
-  answerReveal.style.display = 'none';
-  btnNext.style.display = 'none';
-  btnRetry.style.display = 'none';
+  resultArea.classList.add('hidden');
+  answerReveal.classList.add('hidden');
+  btnNext.classList.add('hidden');
+  btnRetry.classList.add('hidden');
   dictationInput.value = '';
   dictationInput.focus();
   if (activeSegIdx !== null && player.isReady()) {

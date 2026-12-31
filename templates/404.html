@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found - {{ manual_texts.learn_english }}{% endblock %}
+{% block container_class %}container container--narrow{% endblock %}
+
+{% block content %}
+{% url 'dashboard' as home_url %}
+{% include "partials/_empty_state.html" with icon="alert" title="Page not found" message="The page you requested does not exist." primary_url=home_url primary_label="Back to dashboard" %}
+{% endblock %}

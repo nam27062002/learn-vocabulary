@@ -1,19 +1,22 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}📊 Enhanced Statistics - {{ manual_texts.learn_english }}{% endblock %}
+
+{% block title %}{{ manual_texts.statistics_title }} - {{ manual_texts.learn_english }}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/pages/statistics.css' %}" />
 {% endblock %}
 
 {% block content %}
-<div class="enhanced-stats-page">
-  <div class="stats-header">
-    <h1 class="stats-title">📊 Learning Analytics</h1>
-
-    <!-- Period Selector -->
-    <div class="period-selector">
-      <select id="periodSelect">
+<div class="stack stack--lg">
+  <div class="page-header">
+    <div class="page-header__heading">
+      <h1>{{ manual_texts.statistics_title }}</h1>
+      <p class="page-header__subtitle">Study activity and accuracy summary.</p>
+    </div>
+    <div class="page-header__actions">
+      <label for="periodSelect" class="sr-only">Time period</label>
+      <select id="periodSelect" class="select">
         {% for option in period_options %}
           <option value="{{ option.value }}" {% if option.value == current_period %}selected{% endif %}>
             {{ option.label }}
@@ -23,119 +26,82 @@
     </div>
   </div>
 
-  <!-- Summary Cards -->
-  <div class="summary-grid">
-    <div class="summary-card">
-      <div class="card-icon">⏱️</div>
-      <div class="card-value">{{ stats_summary.total_study_time_hours }}h</div>
-      <div class="card-label">Total Study Time</div>
+  <!-- 4 calm KPI stats -->
+  <section class="grid-4" aria-label="Summary metrics">
+    <div class="stat">
+      <div class="stat__value">{{ stats_summary.total_questions_answered }}</div>
+      <div class="stat__label">Questions answered</div>
     </div>
-
-    <div class="summary-card">
-      <div class="card-icon">❓</div>
-      <div class="card-value">{{ stats_summary.total_questions_answered }}</div>
-      <div class="card-label">Questions Answered</div>
+    <div class="stat">
+      <div class="stat__value">{{ stats_summary.accuracy_percentage }}%</div>
+      <div class="stat__label">Accuracy</div>
     </div>
-
-    <div class="summary-card">
-      <div class="card-icon">🎯</div>
-      <div class="card-value">{{ stats_summary.accuracy_percentage }}%</div>
-      <div class="card-label">Accuracy Rate</div>
+    <div class="stat">
+      <div class="stat__value">{{ stats_summary.current_streak }}</div>
+      <div class="stat__label">Day streak</div>
     </div>
-
-    <div class="summary-card">
-      <div class="card-icon">🔥</div>
-      <div class="card-value">{{ stats_summary.current_streak }}</div>
-      <div class="card-label">Day Streak</div>
+    <div class="stat">
+      <div class="stat__value">{{ stats_summary.total_study_time_hours }}h</div>
+      <div class="stat__label">Study time</div>
     </div>
+  </section>
 
-    <div class="summary-card">
-      <div class="card-icon">📚</div>
-      <div class="card-value">{{ stats_summary.unique_words_studied }}</div>
-      <div class="card-label">Words Studied</div>
-    </div>
-
-    <div class="summary-card">
-      <div class="card-icon">📈</div>
-      <div class="card-value">{{ stats_summary.consistency_percentage }}%</div>
-      <div class="card-label">Consistency</div>
-    </div>
-  </div>
-
-  <!-- Charts Section -->
-  <div class="charts-section">
-    <!-- Study Time Chart -->
-    <div class="chart-container">
-      <h3>📊 Daily Study Time (minutes)</h3>
-      <div class="chart-wrapper">
-        <canvas id="studyTimeChart"></canvas>
+  <!-- 2 zero-dependency inline SVG charts -->
+  <section class="stats-charts" aria-label="Trends">
+    <div class="chart-card">
+      <div class="cluster cluster--between">
+        <h3>Daily questions</h3>
+        <span class="text-xs text-muted">{{ stats_summary.unique_words_studied }} unique words</span>
       </div>
+      <div id="questionsChart" class="chart-svg-wrap" role="img" aria-label="Daily questions answered chart"></div>
     </div>
 
-    <!-- Questions Chart -->
-    <div class="chart-container">
-      <h3>❓ Questions Answered</h3>
-      <div class="chart-wrapper">
-        <canvas id="questionsChart"></canvas>
+    <div class="chart-card">
+      <div class="cluster cluster--between">
+        <h3>Daily accuracy (%)</h3>
+        <span class="text-xs text-muted">{{ stats_summary.consistency_percentage }}% consistency</span>
       </div>
+      <div id="accuracyChart" class="chart-svg-wrap" role="img" aria-label="Daily accuracy percentage chart"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- Accuracy and Consistency Charts -->
-  <div class="charts-section">
-    <!-- Accuracy Chart -->
-    <div class="chart-container">
-      <h3>🎯 Daily Accuracy Rate</h3>
-      <div class="chart-wrapper">
-        <canvas id="accuracyChart"></canvas>
-      </div>
+  <!-- Recent sessions table -->
+  <section class="stack">
+    <h2>Recent sessions</h2>
+    {% if recent_sessions %}
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Mode</th>
+            <th>Questions</th>
+            <th>Accuracy</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in recent_sessions %}
+          <tr>
+            <td>{{ session.session_start|date:"M d, H:i" }}</td>
+            <td>{{ session.get_study_mode_display }}</td>
+            <td>{{ session.total_questions }}</td>
+            <td>{{ session.accuracy_percentage }}%</td>
+            <td class="text-muted">{{ session.duration_formatted }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-
-    <!-- Weekly Consistency Chart -->
-    <div class="chart-container">
-      <h3>📅 Weekly Consistency</h3>
-      <div class="chart-wrapper">
-        <canvas id="consistencyChart"></canvas>
-      </div>
-    </div>
-  </div>
-
-  <!-- Deck Distribution Chart -->
-  {% if deck_labels %}
-  <div class="single-chart-container">
-    <h3>📚 Cards per Deck</h3>
-    <div class="single-chart-wrapper">
-      <canvas id="deckChart"></canvas>
-    </div>
-  </div>
-  {% endif %}
-
-  <!-- Recent Sessions -->
-  {% if recent_sessions %}
-  <div class="recent-sessions">
-    <h3 style="margin-bottom:20px;color:var(--card-text-main);">🕒 Recent Study Sessions</h3>
-    <div class="sessions-list">
-      {% for session in recent_sessions %}
-      <div class="session-item">
-        <div class="session-info">
-          <div style="font-weight:600;color:var(--card-text-main);">
-            {{ session.get_study_mode_display }} - {{ session.session_start|date:"M d, H:i" }}
-          </div>
-          <div style="font-size:0.9em;color:var(--card-text-muted);">
-            {{ session.total_questions }} questions • {{ session.accuracy_percentage }}% accuracy
-          </div>
-        </div>
-        <div class="session-stats">
-          <div style="font-weight:600;color:var(--primary-color);">{{ session.duration_formatted }}</div>
-          <div style="font-size:0.9em;color:var(--card-text-muted);">{{ session.words_studied }} words</div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
+    {% else %}
+      {% url 'study' as study_url %}
+      {% include "partials/_empty_state.html" with icon="chart" title="No study sessions yet" message="Complete a study session to see your progress here." primary_url=study_url primary_label=manual_texts.start_study %}
+    {% endif %}
+  </section>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script id="statistics-data" type="application/json">
 {
   "chartDates": {{ chart_dates|safe }},
@@ -148,6 +114,5 @@
   "deckCounts": {{ deck_counts|default:"[]"|safe }}
 }
 </script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script type="module" src="{% static 'js/pages/statistics.js' %}"></script>
 {% endblock %}

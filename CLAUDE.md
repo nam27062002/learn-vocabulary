@@ -80,7 +80,7 @@ Dependencies point strictly inward (`views -> services -> domain -> ports <- int
   - `core/` (`api.js`, `dom.js`, `i18n-bootstrap.js`)
   - `components/audio-modal/` (`ui.js`, `index.js`)
   - `pages/study/` (12 modules), `pages/deck_detail/` (6 modules), `pages/add_flashcard/` (5 modules), `pages/dictation/` (4 modules), `pages/blacklist/` (3 modules), plus `auth.js`, `deck_list.js`, `dictation-list.js`, `favorites.js`, `statistics.js`.
-- **CSS (`static/css/`)**: Design tokens in `tokens.css`; all entry stylesheets import modular partials (< 800 lines/file) under `base/` and `pages/`. Tailwind CSS loads via CDN.
+- **CSS (`static/css/`)**: Single offline design system (`tokens.css`, `base/`, `components/`, `pages/`; 0 external UI CDNs, 0 raw colors outside `tokens.css`, 0 gradients/blur). Living style guide at `/dev/styleguide/` (`DEBUG=True`). Audit gate: `.\scripts\ui_audit.ps1`.
 
 ## Key Constraints
 

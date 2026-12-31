@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Something went wrong - {{ manual_texts.learn_english }}{% endblock %}
+{% block container_class %}container container--narrow{% endblock %}
+
+{% block content %}
+{% url 'dashboard' as home_url %}
+{% include "partials/_empty_state.html" with icon="alert" title="Something went wrong" message="An unexpected error occurred on the server. Try returning to the dashboard." primary_url=home_url primary_label="Back to dashboard" %}
+{% endblock %}

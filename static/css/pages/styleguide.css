@@ -1,0 +1,56 @@
+/* Dev-only Style Guide layout helpers */
+
+.sg-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+}
+
+.sg-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: var(--space-3);
+}
+
+.sg-swatch {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  overflow: hidden;
+}
+
+.sg-swatch__chip {
+  height: 44px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sg-swatch__meta {
+  padding: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.sg-chip--bg { background-color: var(--color-bg); }
+.sg-chip--surface { background-color: var(--color-surface); }
+.sg-chip--subtle { background-color: var(--color-surface-subtle); }
+.sg-chip--border { background-color: var(--color-border); }
+.sg-chip--text { background-color: var(--color-text); }
+.sg-chip--muted { background-color: var(--color-text-muted); }
+.sg-chip--accent { background-color: var(--color-accent); }
+.sg-chip--accent-soft { background-color: var(--color-accent-soft); }
+.sg-chip--success { background-color: var(--color-success); }
+.sg-chip--danger { background-color: var(--color-danger); }
+.sg-chip--warning { background-color: var(--color-warning); }
+
+.sg-display-word {
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.sg-grade-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}

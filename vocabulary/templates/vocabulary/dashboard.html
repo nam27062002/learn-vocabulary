@@ -2,52 +2,72 @@
 {% load static %}
 
 {% block title %}{{ manual_texts.dashboard }} - {{ manual_texts.learn_english }}{% endblock %}
+{% block container_class %}container container--narrow{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/dashboard.css' %}" />
+{% endblock %}
 
 {% block content %}
-<div class="dashboard-container">
-  <div class="welcome-section">
-    <h1>{{ manual_texts.welcome_message }}</h1>
-    <p>{{ manual_texts.platform_description }}</p>
-  </div>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-icon">📚</div>
-      <div class="stat-content">
-        <div class="stat-number">{{ total_cards }}</div>
-        <div class="stat-label">{{ manual_texts.total_cards }}</div>
+<div class="dashboard">
+  <section class="dashboard__hero">
+    {% if total_cards > 0 %}
+      <h1>
+        {% if due_cards > 0 %}
+          {{ due_cards }} {{ manual_texts.cards_text }} ready to study
+        {% else %}
+          All caught up for today
+        {% endif %}
+      </h1>
+      <div class="dashboard__meta">
+        <span>{{ current_streak }}-day streak</span>
+        <span class="dashboard__sep" aria-hidden="true">·</span>
+        <span>{{ studied_today }} reviewed today</span>
+        <span class="dashboard__sep" aria-hidden="true">·</span>
+        <span>{{ total_cards }} {{ manual_texts.total_cards|lower }}</span>
       </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-icon">🆕</div>
-      <div class="stat-content">
-        <div class="stat-number">{{ recent_cards }}</div>
-        <div class="stat-label">{{ manual_texts.recent_cards }}</div>
+      <div class="cluster">
+        <a href="{% url 'study' %}?autostart=1" class="btn btn--primary btn--lg">
+          {% if due_cards > 0 %}
+            {{ manual_texts.study_now }} ({{ due_cards }})
+          {% else %}
+            {{ manual_texts.study_now }}
+          {% endif %}
+        </a>
+        <a href="{% url 'study' %}" class="btn btn--secondary btn--lg">
+          {{ manual_texts.options }}
+        </a>
       </div>
-    </div>
+    {% else %}
+      <h1>{{ manual_texts.welcome_message }}</h1>
+      <p class="text-muted">Add your first vocabulary word to start studying.</p>
+      <a href="{% url 'add_flashcard' %}" class="btn btn--primary btn--lg">
+        {{ manual_texts.add_new_words }}
+      </a>
+    {% endif %}
+  </section>
 
-    <div class="stat-card">
-      <div class="stat-icon">📊</div>
-      <div class="stat-content">
-        <div class="stat-number">{{ progress_percentage|floatformat:0 }}%</div>
-        <div class="stat-label">{{ manual_texts.progress }}</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="action-buttons">
-    <a href="{% url 'add_flashcard' %}" class="action-btn primary">
-      <span class="btn-icon">➕</span>
-      <span>{{ manual_texts.add_new_words }}</span>
-    </a>
-
-    <a href="{% url 'deck_list' %}" class="action-btn secondary">
-      <span class="btn-icon">📖</span>
-      <span>{{ manual_texts.study_cards }}</span>
-    </a>
-  </div>
+  <section class="dashboard__quick-add" aria-labelledby="quick-add-heading">
+    <h2 id="quick-add-heading" class="text-base">{{ manual_texts.quick_add }}</h2>
+    <form class="dashboard__quick-form" action="{% url 'add_flashcard' %}" method="get">
+      <label for="quick-word" class="sr-only">{{ manual_texts.term_label }}</label>
+      <input
+        type="text"
+        id="quick-word"
+        name="word"
+        class="input"
+        placeholder="{{ manual_texts.term_placeholder }}"
+        autocomplete="off"
+      />
+      <label for="quick-deck" class="sr-only">{{ manual_texts.select_deck }}</label>
+      <select id="quick-deck" name="deck" class="select">
+        <option value="">{{ manual_texts.please_select_deck }}</option>
+        {% for deck in decks %}
+          <option value="{{ deck.id }}">{{ deck.name }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn--secondary">{{ manual_texts.add_word }}</button>
+    </form>
+  </section>
 </div>
-
-<link rel="stylesheet" href="{% static 'css/pages/dashboard.css' %}" />
 {% endblock %}

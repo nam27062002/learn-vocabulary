@@ -1,5 +1,6 @@
-/* Study question & answer UI renderers (MC, dictation, typing, retype, reveal) */
-import { abbreviatePartOfSpeech } from './state.js';
+/* Study question & answer renderers (MC, listening dictation, typing, retype, reveal) */
+import { iconSvg } from '../../core/icons.js';
+import { abbreviatePartOfSpeech, escapeHtml } from './state.js';
 
 export function resolveAudioUrl(url) {
   return typeof window.resolveAudioUrl === 'function' ? window.resolveAudioUrl(url) : url;
@@ -7,70 +8,48 @@ export function resolveAudioUrl(url) {
 
 export function renderRevealedWord(cardWordEl, q) {
   if (!cardWordEl) return;
-  cardWordEl.style.display = '';
+  cardWordEl.classList.remove('hidden', 'study-word--prompt');
   if (!q.word) return;
-
-  if (typeof window.DictionaryUtils !== 'undefined') {
-    const wordLink = window.DictionaryUtils.createDictionaryLink(q.word, {
-      className: 'word-link',
-      text: q.word,
-    });
-    const strongEl = document.createElement('strong');
-    strongEl.appendChild(wordLink);
-    if (q.part_of_speech) {
-      const posSpan = document.createElement('span');
-      posSpan.textContent = ` (${abbreviatePartOfSpeech(q.part_of_speech)})`;
-      posSpan.style.cssText = 'font-style: italic; color: var(--primary-color); font-weight: normal; font-size: 0.7em;';
-      strongEl.appendChild(posSpan);
-    }
-    cardWordEl.innerHTML = '';
-    cardWordEl.appendChild(strongEl);
-    return;
-  }
 
   const cambridgeUrl = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(q.word)}`;
   const posHtml = q.part_of_speech
-    ? ` <span style="font-style: italic; color: var(--primary-color); font-weight: normal; font-size: 0.7em;">(${abbreviatePartOfSpeech(q.part_of_speech)})</span>`
+    ? ` <span class="text-sm text-muted">(${escapeHtml(abbreviatePartOfSpeech(q.part_of_speech))})</span>`
     : '';
-  cardWordEl.innerHTML = `<a href="${cambridgeUrl}" target="_blank" class="word-link"><strong>${q.word}${posHtml}</strong></a>`;
+  cardWordEl.innerHTML = `<a href="${cambridgeUrl}" target="_blank" rel="noopener">${escapeHtml(q.word)}</a>${posHtml}`;
 }
 
-export function renderRetypePrompt({ optionsArea, expectedAnswer, config, feedback, audioFeedback, onComplete }) {
+export function renderRetypePrompt({ optionsArea, expectedAnswer, config, audioFeedback, onComplete }) {
   const gradeButtons = document.getElementById('gradeButtons');
-  if (gradeButtons) {
-    gradeButtons.classList.remove('show');
-    gradeButtons.classList.add('hidden');
-  }
+  gradeButtons?.classList.remove('show');
   if (!optionsArea) return;
 
   optionsArea.innerHTML = '';
-  optionsArea.style.display = '';
-  optionsArea.style.minHeight = '';
+  optionsArea.className = 'study-options';
 
-  const retypeMessage = document.createElement('p');
-  retypeMessage.textContent = 'Retype the full word to continue:';
-  retypeMessage.className = 'retype-prompt';
-  optionsArea.appendChild(retypeMessage);
+  const msg = document.createElement('p');
+  msg.className = 'retype-prompt';
+  msg.textContent = 'Type the correct word to continue:';
 
-  const inputRow = document.createElement('div');
-  inputRow.className = 'input-row';
+  const row = document.createElement('div');
+  row.className = 'input-row';
 
   const inp = document.createElement('input');
   inp.type = 'text';
-  inp.placeholder = config.labels.placeholder || '';
-  inp.className = 'type-input';
+  inp.className = 'input type-input';
+  inp.placeholder = config.labels.placeholder || 'Type the English word...';
+  inp.autocomplete = 'off';
 
   const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn--primary';
   btn.textContent = config.labels.check || 'Check';
-  btn.className = 'check-btn';
 
   const handleRetype = () => {
     if (inp.value.trim().toLowerCase() === (expectedAnswer || '').toLowerCase()) {
       onComplete();
     } else {
-      inp.classList.add('shake-animation');
-      setTimeout(() => inp.classList.remove('shake-animation'), 500);
       audioFeedback.playIncorrect();
+      inp.select();
     }
   };
 
@@ -82,146 +61,145 @@ export function renderRetypePrompt({ optionsArea, expectedAnswer, config, feedba
     }
   });
 
-  inputRow.append(inp, btn);
-  optionsArea.appendChild(inputRow);
-  feedback.scrollStudyCardIntoView();
-  setTimeout(() => inp.focus(), 100);
+  row.append(inp, btn);
+  optionsArea.append(msg, row);
+  setTimeout(() => inp.focus(), 40);
 }
 
-export function renderMultipleChoice({ q, cardWordEl, optionsArea, config, onSubmit }) {
+export function renderMultipleChoice({ q, cardWordEl, optionsArea, onSubmit }) {
   if (cardWordEl && q.definitions?.length > 0) {
+    cardWordEl.classList.add('study-word--prompt');
+    cardWordEl.classList.remove('hidden');
     cardWordEl.innerHTML = q.definitions
       .map((def) => {
-        let html = '';
-        if (def.english_definition) {
-          html += `<div class="definition-item"><strong>${config.labels.english_label}</strong> ${def.english_definition}</div>`;
-        }
-        if (def.vietnamese_definition) {
-          html += `<div class="definition-item"><strong>${config.labels.vietnamese_label}</strong> ${def.vietnamese_definition}</div>`;
-        }
-        return html;
+        const lines = [];
+        if (def.english_definition) lines.push(`<div class="study-def__en">${escapeHtml(def.english_definition)}</div>`);
+        if (def.vietnamese_definition) lines.push(`<div class="study-def__vi">${escapeHtml(def.vietnamese_definition)}</div>`);
+        return lines.join('');
       })
       .join('');
   }
-  if (optionsArea) optionsArea.className = 'options-area';
+  if (!optionsArea) return;
+  optionsArea.className = 'study-options study-options--mc';
 
-  q.options.forEach((option) => {
+  q.options.forEach((option, idx) => {
     const btn = document.createElement('button');
-    btn.textContent = option;
+    btn.type = 'button';
     btn.className = 'option-btn';
+    btn.dataset.optionIndex = String(idx + 1);
+    btn.innerHTML = `<kbd class="kbd">${idx + 1}</kbd><span>${escapeHtml(option)}</span>`;
     btn.addEventListener('click', () => onSubmit(option === q.word));
-    optionsArea?.appendChild(btn);
+    optionsArea.appendChild(btn);
   });
 }
 
-export function renderDictationMode({ q, cardBox, cardWordEl, cardPhoneticEl, optionsArea, config, onSubmit }) {
-  if (cardWordEl) {
-    cardWordEl.innerHTML = '';
-    cardWordEl.style.display = 'none';
-  }
-  if (cardPhoneticEl) cardPhoneticEl.style.display = 'none';
-  if (optionsArea) optionsArea.className = 'options-area dictation-mode';
-  cardBox?.classList.add('dictation-layout');
+export function renderDictationMode({ q, cardWordEl, cardPhoneticEl, optionsArea, config, onSubmit }) {
+  cardWordEl?.classList.add('hidden');
+  cardPhoneticEl?.classList.add('hidden');
+  if (!optionsArea) return;
+  optionsArea.className = 'study-options';
 
-  const container = document.createElement('div');
-  container.className = 'dictation-hero-container';
+  const wrap = document.createElement('div');
+  wrap.className = 'dictation-prompt';
 
-  const heroBtn = document.createElement('button');
-  heroBtn.className = 'dictation-hero-btn';
-  heroBtn.innerHTML = `
-    <span class="hero-ring"></span>
-    <span class="hero-ring hero-ring-outer"></span>
-    <i class="fas fa-play hero-icon"></i>
-  `;
-  heroBtn.title = config.labels.play_audio || 'Play audio';
+  const playRow = document.createElement('div');
+  playRow.className = 'dictation-play-row';
+
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.id = 'dictationPlayBtn';
+  playBtn.className = 'btn btn--secondary';
+  playBtn.innerHTML = `${iconSvg('volume', 16)} <span>${escapeHtml(config.labels.play_audio || 'Play audio')}</span> <kbd class="kbd">R</kbd>`;
 
   let dictationAudio = null;
-  const playDictationAudio = () => {
+  const playAudio = () => {
+    if (!q.audio_url) return;
     if (dictationAudio) {
       dictationAudio.pause();
       dictationAudio.currentTime = 0;
     }
     dictationAudio = new Audio(resolveAudioUrl(q.audio_url));
-    heroBtn.classList.add('playing');
-    heroBtn.querySelector('.hero-icon').className = 'fas fa-volume-up hero-icon';
     dictationAudio.play().catch(() => {});
-    dictationAudio.addEventListener('ended', () => {
-      heroBtn.classList.remove('playing');
-      heroBtn.querySelector('.hero-icon').className = 'fas fa-redo hero-icon';
-    });
   };
 
-  if (q.audio_url) {
-    heroBtn.addEventListener('click', playDictationAudio);
-    setTimeout(playDictationAudio, 800);
-  }
+  playBtn.addEventListener('click', playAudio);
+  if (q.audio_url) setTimeout(playAudio, 300);
 
-  const hint = document.createElement('div');
-  hint.className = 'dictation-hero-hint';
-  hint.textContent = config.labels.type_what_you_hear || 'Type what you hear';
+  const hint = document.createElement('span');
+  hint.className = 'text-sm text-muted';
+  hint.textContent = config.labels.listen_and_type || 'Listen and type what you hear';
 
-  const inputRow = document.createElement('div');
-  inputRow.className = 'dictation-input-row';
+  playRow.append(playBtn, hint);
+
+  const row = document.createElement('div');
+  row.className = 'input-row';
 
   const inp = document.createElement('input');
   inp.type = 'text';
-  inp.placeholder = config.labels.type_what_you_hear || '';
-  inp.className = 'type-input';
+  inp.className = 'input type-input';
+  inp.placeholder = config.labels.type_what_you_hear || 'Type what you hear...';
+  inp.autocomplete = 'off';
 
   const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn--primary';
   btn.textContent = config.labels.check || 'Check';
-  btn.className = 'check-btn';
 
-  btn.addEventListener('click', () => {
-    if (btn.disabled) return;
-    const userAnswer = inp.value.trim();
-    onSubmit(userAnswer.toLowerCase() === q.answer.toLowerCase(), userAnswer, q.answer);
-  });
+  const submit = () => {
+    const val = inp.value.trim();
+    onSubmit(val.toLowerCase() === (q.answer || '').toLowerCase(), val, q.answer);
+  };
+
+  btn.addEventListener('click', submit);
   inp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (!btn.disabled) btn.click();
+      submit();
     }
   });
 
-  inputRow.append(inp, btn);
-  container.append(heroBtn, hint, inputRow);
-  optionsArea?.appendChild(container);
-  setTimeout(() => inp.focus(), 100);
+  row.append(inp, btn);
+  wrap.append(playRow, row);
+  optionsArea.appendChild(wrap);
+  setTimeout(() => inp.focus(), 40);
 }
 
 export function renderTypeMode({ q, cardDefsEl, optionsArea, config, feedback, onSubmit }) {
   if (cardDefsEl && q.definitions?.length > 0) {
     cardDefsEl.innerHTML = feedback.renderStudyDefinitions(q.definitions);
-    cardDefsEl.className = 'card-definitions show';
+    cardDefsEl.classList.add('show');
   }
-  if (optionsArea) optionsArea.className = 'options-area input-mode';
+  if (!optionsArea) return;
+  optionsArea.className = 'study-options';
 
-  const inputRow = document.createElement('div');
-  inputRow.className = 'input-row';
+  const row = document.createElement('div');
+  row.className = 'input-row';
 
   const inp = document.createElement('input');
   inp.type = 'text';
-  inp.placeholder = config.labels.placeholder || '';
-  inp.className = 'type-input';
+  inp.className = 'input type-input';
+  inp.placeholder = config.labels.placeholder || 'Type the English word...';
+  inp.autocomplete = 'off';
 
   const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn--primary';
   btn.textContent = config.labels.check || 'Check';
-  btn.className = 'check-btn';
 
-  btn.addEventListener('click', () => {
-    if (btn.disabled) return;
-    const userAnswer = inp.value.trim();
-    onSubmit(userAnswer.toLowerCase() === q.answer.toLowerCase(), userAnswer, q.answer);
-  });
+  const submit = () => {
+    const val = inp.value.trim();
+    onSubmit(val.toLowerCase() === (q.answer || '').toLowerCase(), val, q.answer);
+  };
+
+  btn.addEventListener('click', submit);
   inp.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (!btn.disabled) btn.click();
+      submit();
     }
   });
 
-  inputRow.append(inp, btn);
-  optionsArea?.appendChild(inputRow);
-  setTimeout(() => inp.focus(), 100);
+  row.append(inp, btn);
+  optionsArea.appendChild(row);
+  setTimeout(() => inp.focus(), 40);
 }
