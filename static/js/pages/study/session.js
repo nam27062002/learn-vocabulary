@@ -98,7 +98,6 @@ export function createStudySession({
     state.submittingGrade = true;
     state.isRevealed = false;
     showLoading();
-    getNextQuestion();
 
     const responseTime = start ? (Date.now() - start) / 1000 : 0;
     fetch(config.submitUrl, {
@@ -112,10 +111,17 @@ export function createStudySession({
         grade,
       }),
     })
-      .then((r) => r.json())
-      .then((data) => { if (data.success) feedback.updateProgressBar(); })
-      .catch(() => {})
-      .finally(() => { state.submittingGrade = false; });
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data) => {
+        if (data.success) feedback.updateProgressBar();
+      })
+      .catch(() => {
+        window.Notify?.error('Could not save answer. Loading next card...');
+      })
+      .finally(() => {
+        state.submittingGrade = false;
+        getNextQuestion();
+      });
   }
 
   function playCurrentAudio() {
