@@ -33,7 +33,7 @@ class SaveGeneratedImageTest(TestCase):
             'model_label': 'stable-diffusion',
             'engine_label': 'Stable Diffusion / stable-diffusion',
         }
-        with patch('vocabulary.image_service.generate_word_image_result', return_value=fake_result):
+        with patch('vocabulary.services.enrichment_service.StableDiffusionClient.generate', return_value=fake_result):
             response = self.client.post(
                 '/api/ai/save-generated-image/',
                 data=json.dumps({'flashcard_id': self.card.id}),
@@ -60,7 +60,7 @@ class SaveGeneratedImageTest(TestCase):
 
     def test_returns_error_when_generation_fails(self):
         """Endpoint returns success=False when image_service returns None."""
-        with patch('vocabulary.image_service.generate_word_image_result', return_value=None):
+        with patch('vocabulary.services.enrichment_service.StableDiffusionClient.generate', return_value=None):
             response = self.client.post(
                 '/api/ai/save-generated-image/',
                 data=json.dumps({'flashcard_id': self.card.id}),

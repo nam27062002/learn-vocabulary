@@ -21,40 +21,40 @@ var/
 .installed.cfg
 *.egg
 
-# Django
+# Coverage & linter caches
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Django & user data
 *.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
-media
+media/
+staticfiles/
 
-# Virtual Environment
+# Virtual environments
 venv/
 .venv/
 ENV/
 
-# IDE
+# Environment variables
+.env
+.env.local
+
+# IDE & agent tool directories
 .idea/
 .vscode/
+.opencode/
+.superpowers/
+.omc/
+.playwright-mcp/
 *.swp
 *.swo
 
 # OS specific
 .DS_Store
 Thumbs.db
-
-# Static files collected
-staticfiles/
-
-# Environment variables
-.env
-.env.local
-
-# Tool configs (may contain credentials)
-tools/migrate_database/migration_config.json
-
-# Render specific
-.render/
-.omc/
-.playwright-mcp/
-.superpowers/

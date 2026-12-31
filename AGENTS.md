@@ -1,41 +1,35 @@
 # AGENTS.md — Project Rules
 
-Agent-facing rules for this repo. Architecture overview lives in `CLAUDE.md`.
-The active refactor initiative lives in `REFACTOR_PLAN.md` (phases, tiles, DoD).
-Historical rule docs live in `docs/` (`ENGLISH_COMMENT_RULE.md`, `COMPILE_CHECK_RULE.md`, …).
+Agent-facing rules for this repo. Architecture overview lives in [CLAUDE.md](CLAUDE.md) and contribution checklists live in [docs/architecture/CONTRIBUTING_ARCH.md](docs/architecture/CONTRIBUTING_ARCH.md).
+Refactor history lives in [REFACTOR_PLAN.md](REFACTOR_PLAN.md), [REFACTOR_LOG.md](REFACTOR_LOG.md), and [REFACTOR_FINDINGS.md](REFACTOR_FINDINGS.md).
 
 ## Environment (Windows)
 
 - System `python` does NOT have Django installed. ALWAYS run Python through the project venv:
-  ```
+  ```powershell
   & .\.venv\Scripts\python.exe manage.py <command>
   ```
-- Never edit or print `.env` values. Required keys are listed in `CLAUDE.md`.
+- Never edit, commit, or print `.env` values. Never overwrite or commit `db.sqlite3` or `media/`.
 
-## Verification commands
+## Verification Commands
 
+```powershell
+& .\.venv\Scripts\python.exe manage.py check           # project / "compile" check
+& .\.venv\Scripts\ruff.exe check .                     # lint gate
+& .\.venv\Scripts\python.exe manage.py test            # full offline test suite (0 failures)
+& .\.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 ```
-& .\.venv\Scripts\python.exe manage.py test            # full suite (target: run, 0 failures)
-& .\.venv\Scripts\python.exe manage.py check           # project check / "compile" check
-& .\.venv\Scripts\python.exe manage.py makemigrations  # after model changes only
-& .\.venv\Scripts\python.exe manage.py migrate         # apply migrations
-```
 
-## Hard rules
+## Hard Rules
 
 1. **English comments only** — no Vietnamese in code comments (`docs/ENGLISH_COMMENT_RULE.md`).
-2. **Check after every change** — run `manage.py check` once modifications are in; fix errors before adding more logic (`docs/COMPILE_CHECK_RULE.md`).
-3. **Tests green before "done"** — run the test suite before claiming a task is complete; do not remove or skip failing tests to make them green, fix or properly update them.
-4. **i18n is custom-hybrid, NOT Django i18n** — `USE_I18N = False`. Never add `{% trans %}` tags, never re-enable `LocaleMiddleware`. Strings go through `vocabulary.context_processors.i18n_compatible_translations`.
-5. **Tests placement** — feature tests go in top-level `tests/test_<feature>.py`; app-edge cases in `vocabulary/tests.py` or the `tests_enhanced_audio.py` style modules. Do not move tests around unless the refactor plan says so.
-6. **Legacy model fields are frozen** — `Flashcard.ease_factor` / `interval` are unused legacy. Do not delete; do not write new code against them. Migration removal is a planned, separate task.
-7. **New dependencies** — must be pinned (exact versions) in `requirements.txt` with a short comment for the group. Do not install ad-hoc without adding them there.
-8. **Templates** — no inline `<script>` logic over ~20 lines and no `<style>` blocks in page templates. Page JS goes to `static/js/<page>.js`, CSS to `static/css/<page>.css`. Pass Django-context values via `data-*` attributes, not string templating.
-9. **Refactor protocol** — behavior-preserving refactors only; one concern per tile/commit; verify with tests both before and after; log one line per completed tile in `REFACTOR_LOG.md`. Never mix a feature change into a structural change.
-10. **Commits** — do not commit unless the user explicitly asks; keep messages short and imperative.
-
-## Refactor workflow rule
-
-- Before each tile: baseline test run must be green.
-- After each tile: tests green + `manage.py check` clean → log the tile in `REFACTOR_LOG.md`.
-- Update `REFACTOR_PLAN.md` checkboxes when a phase/tile completes; add newly discovered work as new tiles instead of expanding scope silently.
+2. **Check after every change** — run `manage.py check` and `ruff check .` once modifications are in; fix errors before adding more logic (`docs/COMPILE_CHECK_RULE.md`).
+3. **Tests green before "done"** — run the test suite before claiming a task is complete; never delete or weaken failing tests to get green.
+4. **i18n is custom-hybrid, NOT Django i18n** — `USE_I18N = False`. Never add `{% trans %}` tags or re-enable `LocaleMiddleware`. Strings live in `core/i18n/messages.py` and flow through `vocabulary.context_processors.i18n_compatible_translations`.
+5. **Tests placement** — pure domain/service/core unit tests go in `tests/unit/test_<layer>.py`; feature/API/contract tests in `tests/test_<feature>.py`; app-specific tests in `vocabulary/tests*.py`. All external network calls must be mocked.
+6. **Legacy SM-2 fields removed (relaxed from prior "frozen" rule)** — `Flashcard.ease_factor`, `interval`, `repetitions`, and `next_review` were removed in `vocabulary/migrations/0020_remove_legacy_sm2_fields.py` (logged in `docs/architecture/BREAKING_CHANGES.md`). Active scheduling uses `difficulty_score`, `times_seen_today`, and `last_seen_date`.
+7. **New dependencies** — pin exact versions in `requirements.txt` (runtime) or `requirements-dev.txt` (dev tools) with a group comment. Keep `requirements.txt` minimal and localhost-only.
+8. **Templates & frontend caps** — zero `<style>` blocks, zero inline `<script>` > 20 lines, zero inline `onclick`. Pass Django context via `data-*` attributes or `<script type="application/json">`. Keep Python files <= 400L, JS files <= 500L, CSS files <= 800L.
+9. **Change discipline (relaxed from prior "behavior-preserving only" rule)** — one concern per tile/change (`refactor:` / `remove:` / `fix:` / `feat:` / `breaking:`). Never mix unrelated structural refactors with feature/bug changes. Fix bugs with a reproducing test first.
+10. **Commits** — do not `git commit` unless the user explicitly asks; keep commit messages short and imperative.
+11. **Contract changes (added during architectural refactor)** — internal URL, JSON, schema, or template contracts may change when justified, provided all callers and contract tests (`tests/test_url_contracts.py`) are updated in the same change, schema migrations are lossless and verified on a copy of `db.sqlite3`, and changes are recorded in `docs/architecture/BREAKING_CHANGES.md`.

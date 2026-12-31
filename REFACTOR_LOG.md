@@ -2,6 +2,43 @@
 
 One line per completed refactor tile. Newest first.
 
+- 2026-12-31 — T10.3 (`docs:`): removed obsolete docs & docs/superpowers/ (M7), wrote CONTRIBUTING_ARCH.md, updated CLAUDE.md, AGENTS.md, README.md, docs/INDEX.md, REFACTOR_FINDINGS.md & REFACTOR_PLAN.md DoD
+- 2026-12-31 — T10.2 (`chore:`): verified fresh venv from requirements.txt — pip check clean, check/makemigrations clean, 150/150 tests pass (0 skips, 86% overall / 94.1% domain / 86.5% domain+services coverage)
+- 2026-12-31 — T10.1 (`remove:`): fixed 2 stale shim imports in fix_statistics.py & 13 ruff warnings, tightened ruff.toml to ["F", "E9", "B"], verified all LOC caps (Py<=359L, JS<=475L, CSS<=754L, 0 inline style/script/onclick) — check/ruff clean, 6/6 pass
+- 2026-12-31 — T9.6 (`fix:`): removed duplicate dictionary-utils.js script in deck_detail.html caught during live 12-page browser smoke test (all 12 pages PASS, 0 console errors, 0 local 4xx/5xx)
+- 2026-12-31 — T9.5 (`refactor:`): split all 6 CSS files >800L (study 5,417L -> 10 files, deck_detail/blacklist/dictation/add_flashcard/main -> 2 each; max 754L) & fixed stray brace in blacklist.css — check clean
+- 2026-12-31 — T9.4 (`refactor:`): split study.js (4,755L) into 12 ES modules in pages/study/ (105-403L each), removed 191 console.logs & fixed 404 correct.mp3 probe — node/check clean, 15/15 pass
+- 2026-12-31 — T9.3 (`refactor:`): split deck_detail.js (2,467L) into pages/deck_detail/{carousel,editor,audio,image-gen,curation,index}.js (115-352L each) & removed 61 console.logs — node/check clean, 9/9 pass
+- 2026-12-31 — T9.2 (`refactor:`): split dictation.js (1,106L) into pages/dictation/{player,flashcard-modal,quiz,index}.js — node/check clean, 4/4 pass
+- 2026-12-31 — T9.1 (`refactor:`): split enhanced-audio-manager.js (715L) into components/audio-modal/{ui,index}.js & cleaned console.log spam in main.js/dictionary-utils.js — node/check clean, 9/9 pass
+- 2026-12-31 — T8.3 (`refactor:`): extracted remaining inline scripts/onclick from study, deck_detail, blacklist & add_flashcard to ES modules (0 <style>, 0 >20L <script>, 0 onclick across 28 templates) — check/ruff/node clean, 31/31 pass
+- 2026-12-31 — T8.2 (`refactor:`): extracted all inline <style> (4,154L) & 6 medium templates' scripts/onclick to ES modules — check clean, 13/13 pass
+- 2026-12-31 — T8.1 (`refactor:`): extracted tokens.css, partials/_navbar.html, core/api.js & pages/auth.js — check clean, 9/9 pass
+- 2026-12-31 — T7.4 (`fix:`): removed @csrf_exempt from save_flashcards (Bug B6) with CSRF test — check/ruff clean, 8/8 pass
+- 2026-12-31 — T7.3 (`fix:`): fixed B18 stats JOIN inflation & B11 N+1 queries in streak/dashboard/dictation — check/ruff clean, 11/11 pass
+- 2026-12-31 — T7.2 (`fix:`): fixed B3 admin/model user__email, B4 deckless search crash & B15 image filename sanitization — check/ruff clean, 4/4 pass
+- 2026-12-31 — T7.1 (`fix:`): fixed B1 learning queue card overwritten in study_service — check clean, 12/12 pass
+- 2026-12-31 — T6.2 (`refactor:`): thinned dictation/views.py, split vocabulary/urls/, deleted 10 flat shims & 7 dead commands — check/ruff/arch clean, 142/142 pass
+- 2026-12-31 — T6.1 (`refactor:`): replaced monolithic vocabulary/views.py with serializers.py + 10 thin modules in vocabulary/views/ — check/ruff/arch clean, 65/65 pass
+- 2026-12-31 — T5.3 (`refactor:`): built vocabulary/services/ (7) & dictation/services/ (3) with DI & atomic transactions — check/ruff/arch clean, 6/6 pass
+- 2026-12-31 — T5.2 (`breaking:`): removed 4 legacy SM-2 columns via 0020 migration (verified lossless on copy of real db.sqlite3) — check/ruff clean, 20/20 pass
+- 2026-12-31 — T5.1 (`refactor:`): split vocabulary/models.py into 5 aggregate modules + querysets — makemigrations dry-run clean, 0 cycles, 19/19 pass
+- 2026-12-31 — T4.2 (`refactor:`): extracted pure Python dictation/domain/ (3 modules, 0 Django/HTTP imports) + unit tests — check/ruff/arch clean, 6/6 pass
+- 2026-12-31 — T4.1 (`refactor:`): extracted pure Python vocabulary/domain/ (6 modules, 0 Django imports) + unit tests — check/ruff/arch clean, 9/9 pass
+- 2026-12-31 — T3.4 (`refactor:`): built remaining external adapters behind ports in core/integrations/ — check/ruff clean, 9/9 pass
+- 2026-12-31 — T3.3 (`refactor:`): unified 5 LLM HTTP callers behind core/integrations/llm.py (DatabricksLLMClient) & fixed B13 — check/ruff clean, 21/21 pass
+- 2026-12-31 — T3.2 (`refactor:`): moved custom hybrid i18n into core/i18n/ with thin re-export (472L -> 5L) — check/ruff clean, 14/14 pass
+- 2026-12-31 — T3.1 (`refactor:`): created core/ (exceptions, HttpClient, JSON helpers, unified cache) & updated signals — check/ruff clean, 9/9 pass
+- 2026-12-31 — T2.5 (`remove:`): pinned minimal requirements.txt, fixed 50 F401 + 4 F841, translated VN comments, tightened ruff — check/ruff/pip clean, 31/31 fast tests pass
+- 2026-12-31 — T2.4 (`refactor:`): simplified settings.py for localhost-only + LOGGING, fixed wsgi/asgi, removed FB OAuth & tunnel — check clean, 12/12 fast tests pass
+- 2026-12-31 — T2.3 (`breaking:`): removed 12 zero-caller API routes & googletrans/Unsplash (-464 LOC) — check clean, 31/31 fast tests pass
+- 2026-12-31 — T2.2 (`remove:`): deleted 3 debug routes, dead views/helpers & duplicate excepts (-220 LOC) — check clean, 28/28 fast tests pass
+- 2026-12-31 — T2.1 (`remove:`): deleted deploy/, static/test/*, dead templates & broken CSS link — check clean, tests 68/68 pass
+- 2026-12-31 — T1.5 (`chore:`): added coverage==7.18.1, ruff excludes & architecture contract tests — Gate B baseline: 122/122 pass, 65% overall coverage
+- 2026-12-31 — T1.4 (`test:`): added statistics, vocabulary API & dictation characterization tests (discovered Bug B18) — check clean, 13/13 pass (0.307s)
+- 2026-12-31 — T1.3 (`test:`): added study selection, difficulty, queue & API characterization tests — check clean, 11/11 pass (0.219s)
+- 2026-12-31 — T1.2 (`test:`): added URL & API contract snapshot tests — check clean, 5/5 pass (0.035s)
+- 2026-12-31 — T1.1 (`fix:`): mocked live LLM call and retry sleeps in existing tests — check clean, 90/90 pass (65.0s, 0 network calls)
 - 2026-10-19 — Phase 0 tile: branch `refactor/main` created (db backed up to .superpowers/sdd/REFACTOR_PLAN/db-backup/db.sqlite3.baseline)
 - 2026-10-19 — Phase 0 tile: 5 stale tests updated to current behavior, suite green (88 pass / 0 fail)
 - 2026-10-19 — Phase 0 tile: ruff dev tooling added (requirements-dev.txt, ruff.toml minimal gate) + plan logging started

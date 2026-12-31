@@ -209,7 +209,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const mobileFavoritesCount = document.getElementById('mobile-favorites-count');
 
         if (!navFavoritesCount && !mobileFavoritesCount) {
-            console.log('Favorites count elements not found, user may not be authenticated');
             return;
         }
 
@@ -224,7 +223,6 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             if (data.success) {
                 const count = data.count;
-                console.log(`Favorites count loaded: ${count}`);
 
                 // Update both desktop and mobile navigation
                 if (navFavoritesCount) {
@@ -250,14 +248,4 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Make favorites count function globally available for other scripts
     window.updateFavoritesCount = initializeFavoritesCount;
-
-    // ==========================================================================
-    // Console Welcome Message
-    // ==========================================================================
-
-    // Get localized text from global context if available
-    const consoleTexts = window.manual_texts || {};
-    console.log(`%c${consoleTexts.console_welcome || '🎓 LearnEnglish App'}`, 'color: #667eea; font-size: 20px; font-weight: bold;');
-    console.log(`%c${consoleTexts.console_subtitle || 'Welcome to the developer console!'}`, 'color: #764ba2; font-size: 14px;');
-    console.log(consoleTexts.console_built_with || 'Built with Django + Tailwind CSS + JavaScript ❤️');
 });

@@ -6,7 +6,7 @@ import logging
 from django.core.management.base import BaseCommand
 from django.db.models import Q
 from vocabulary.models import Flashcard
-from vocabulary.word_details_service import get_word_details
+from vocabulary.services.enrichment_service import lookup_word_details as get_word_details
 
 logger = logging.getLogger(__name__)
 
